@@ -93,6 +93,11 @@ function update(dt) {
         if (player.vy > 0) player.vy = 0
     }
 
+    //limiting at the top
+    if (player.y < 40) {
+        player.y = 40
+    }
+
     player.tilt = Math.sin(time * 1.5) * 0.06;
 }
 
