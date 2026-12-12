@@ -94,8 +94,18 @@ function update(dt) {
     }
 
     //limiting at the top
-    if (player.y < 40) {
-        player.y = 40
+    if (player.y - BALLOON_R < CEILING_Y) {
+        player.y = CEILING_Y + BALLOON_R
+        if (player.vy < 0) player.vy = 0
+    }
+
+    if (player.x < BALLOON_R) {
+        player.x = BALLOON_R
+        player.vx = 0    
+    }
+    if (player.x > W - BALLOON_R) {
+        player.x = W - BALLOON_R
+        player.vx = 0
     }
 
     player.tilt = Math.sin(time * 1.5) * 0.06;
@@ -118,6 +128,8 @@ const MAX_VY = 180
 const SIDE_ACCEL = 420
 const SIDE_FRICTION = 260
 const MAX_VX = 160
+const BALLOON_R = 30
+const CEILING_Y = 40
 
 function drawScene() {
     bands(['#9fc7d9'], 0, SEA_Y);
