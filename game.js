@@ -24,6 +24,21 @@ const IMG = {
     balloon: loadImage('art/balloon.png'),
 };
 
+//keyboard controls
+const keys = {};
+
+window.addEventListener('keydown', function (e){
+    keys[e.code] = true
+})
+
+window.addEventListener('keyup', function (e){
+    keys[e.code] = false
+})
+
+function isUpHeld(){
+    return keys.ArrowUp || keys.KeyW || keys.Space
+}
+
 let time = 0;
 const player = {
     x: W / 2,
@@ -33,7 +48,16 @@ const player = {
 
 function update(dt) {
     time += dt;
-    player.y = H / 2 + Math.sin(time * 2) * 10;
+    if (isUpHeld()){
+        player.y -= 100 * dt
+    } else {
+        player.y += 60 * dt
+    }
+
+    if (player.y + BASKET_BOTTOM > GROUND_Y) {
+        player.y = GROUND_Y - BASKET_BOTTOM
+    }
+
     player.tilt = Math.sin(time * 1.5) * 0.06;
 }
 
@@ -47,6 +71,7 @@ function bands(colors, top, bottom) {
 
 const SEA_Y = 340;
 const GROUND_Y = 480;
+const BASKET_BOTTOM = 60
 
 function drawScene() {
     bands(['#9fc7d9'], 0, SEA_Y);
