@@ -13,25 +13,70 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
+//images
+function loadImage(src) {
+    const img = new Image();
+    img.src = src;
+    return img;
+}
+
+const IMG = {
+    balloon: loadImage('art/balloon.png'),
+};
+
 let time = 0;
 const player = {
     x: W / 2,
     y: 300,
+    tilt: 0,
 };
 
 function update(dt) {
     time += dt;
     player.y = H / 2 + Math.sin(time * 2) * 10;
+    player.tilt = Math.sin(time * 1.5) * 0.06;
 }
 
-function draw() {
-    ctx.fillStyle = '#9fc7d9';
-    ctx.fillRect(0, 0, W, H);
+function bands(colors, top, bottom) {
+    const h = (bottom - top) / colors.length;
+    for (let i = 0; i < colors.length; i++) {
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(0, top + i * H, W, h + 1);
+    }
+}
 
-    ctx.fillStyle = '#8E2f3c';
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, 30, 0, Math.PI * 2);
-    ctx.fill();
+const SEA_Y = 340;
+const GROUND_Y = 480;
+
+function drawScene() {
+    bands(['#9fc7d9'], 0, SEA_Y);
+    ctx.fillStyle = '#5f9fb0';
+    ctx.fillRect(0, SEA_Y, W, GROUND_Y - SEA_Y);
+
+    ctx.fillStyle = '#8fbf73';
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    ctx.fillStyle = '#76a85e'
+    ctx.fillRect(0, GROUND_Y + 5, W, 4);
+}
+
+function drawBalloon(b){
+    const img = IMG.balloon;
+    if (!img.complete || img.naturalWidth === 0) return;
+
+    const s = 30 / (img.naturalWidth * 0.365);
+    const w = img.naturalWidth * s;
+    const h = img.naturalHeight * s;
+
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(b.tilt);
+    ctx.drawImage(img, -w * 0.527, -h * 0.366, w, h);
+    ctx.restore()
+}
+
+function draw(){
+    drawScene();
+    drawBalloon(player);
 }
 
 let lastTime = performance.now();
@@ -47,3 +92,58 @@ function gameLoop(now) {
     requestAnimationFrame(gameLoop);
 }
 requestAnimationFrame(gameLoop);
+/*
+//pallette and fonts
+const PALLETTE = {
+    maroon: '#8e2f3c',
+    saffron: ' #f0a23a',
+    flameCore: '#fbe3a0',
+    teal: '#2f7d78',
+    gold: '#e8c35a',
+    cream: '#f6ecd8',
+    paper: '#fbf5e8',
+    rose: '#e9877f',
+    basket: '#b9804f',
+    basketDark: '#8f5f3a',
+    ink: '#3b2a3a',
+    white: '#ffffff'
+};
+const INK = PALLETTE.ink;
+
+const FONT = '"Baloo 2", "Trebuchet MS", sans-serif';
+
+//small helpers
+function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+}
+
+function drawText(text, x, y, size, color, align = 'center'){
+    ctx.font = '700' + size + 'px ' + FONT;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = INK;
+    ctx.fillText(text, x + 2, y + 3);
+    ctx.strokeStyle = INK;
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+}
+
+function drawLabel(text, x, y, size, color, align = 'center', weight = 600){
+    ctx.font = weight + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+}
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+*/
