@@ -39,23 +39,58 @@ function isUpHeld(){
     return keys.ArrowUp || keys.KeyW || keys.Space
 }
 
+function isLeftHeld(){
+    return keys.ArrowLeft || keys.KeyA
+}
+
+function isRightHeld(){
+    return keys.ArrowRight || keys.KeyD
+}
+
+//helpers
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value))
+}
+function moveTowards(value, target, step) {
+    if (value<target) return Math.min(value + step, target)
+    return Math.max(value - step, target)
+}
+
 let time = 0;
 const player = {
     x: W / 2,
     y: 300,
+    vx: 0,
+    vy: 0,
     tilt: 0,
 };
 
 function update(dt) {
     time += dt;
     if (isUpHeld()){
-        player.y -= 100 * dt
+        player.vy -= RISE_ACCEL * dt // to go forward fast
     } else {
-        player.y += 60 * dt
+        player.vy += SINK_ACCEL * dt // to fall down fast
     }
+
+    let dir = 0
+    if (isLeftHeld()) dir -= 1
+    if (isRightHeld()) dir += 1
+
+    if (dir !== 0) {
+        player.vx += dir * SIDE_ACCEL * dt
+    } else {
+        player.vx = moveTowards(player.vx, 0, SIDE_FRICTION * dt)
+    }
+    player.vx = clamp(player.vx, -MAX_VX, MAX_VX)
+    player.x += player.vx * dt
+
+    player.vy = clamp(player.vy, -MAX_VY, MAX_VY) 
+    player.y += player.vy * dt
 
     if (player.y + BASKET_BOTTOM > GROUND_Y) {
         player.y = GROUND_Y - BASKET_BOTTOM
+        if (player.vy > 0) player.vy = 0
     }
 
     player.tilt = Math.sin(time * 1.5) * 0.06;
@@ -72,6 +107,12 @@ function bands(colors, top, bottom) {
 const SEA_Y = 340;
 const GROUND_Y = 480;
 const BASKET_BOTTOM = 60
+const RISE_ACCEL = 300
+const SINK_ACCEL = 120
+const MAX_VY = 180
+const SIDE_ACCEL = 420
+const SIDE_FRICTION = 260
+const MAX_VX = 160
 
 function drawScene() {
     bands(['#9fc7d9'], 0, SEA_Y);
