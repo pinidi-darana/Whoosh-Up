@@ -47,6 +47,10 @@ function isRightHeld(){
     return keys.ArrowRight || keys.KeyD
 }
 
+function isDownHeld() {
+    return keys.ArrowDown || keys.KeyS
+}
+
 //helpers
 function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value))
@@ -63,34 +67,43 @@ const player = {
     vx: 0,
     vy: 0,
     tilt: 0,
+    onGround: false,
 };
 
 function update(dt) {
     time += dt;
+    //up and down
     if (isUpHeld()){
         player.vy -= RISE_ACCEL * dt // to go forward fast
     } else {
         player.vy += SINK_ACCEL * dt // to fall down fast
     }
+     if(isDownHeld()) {
+        player.vy += VENT_ACCEL *dt
+    }
+    const maxDown = isDownHeld() ? 280 : MAX_VY
+    player.vy = clamp(player.vy, -MAX_VY, MAX_VY, maxDown) 
 
+    //sideways
     let dir = 0
     if (isLeftHeld()) dir -= 1
     if (isRightHeld()) dir += 1
-
     if (dir !== 0) {
         player.vx += dir * SIDE_ACCEL * dt
     } else {
         player.vx = moveTowards(player.vx, 0, SIDE_FRICTION * dt)
     }
+
+    //to move
     player.vx = clamp(player.vx, -MAX_VX, MAX_VX)
     player.x += player.vx * dt
 
-    player.vy = clamp(player.vy, -MAX_VY, MAX_VY) 
-    player.y += player.vy * dt
-
+    //grass
+    player.onGround = false
     if (player.y + BASKET_BOTTOM > GROUND_Y) {
         player.y = GROUND_Y - BASKET_BOTTOM
         if (player.vy > 0) player.vy = 0
+        player.onGround= true
     }
 
     //limiting at the top
@@ -99,6 +112,7 @@ function update(dt) {
         if (player.vy < 0) player.vy = 0
     }
 
+    //limiting in the sides
     if (player.x < BALLOON_R) {
         player.x = BALLOON_R
         player.vx = 0    
@@ -108,7 +122,12 @@ function update(dt) {
         player.vx = 0
     }
 
-    player.tilt = Math.sin(time * 1.5) * 0.06;
+    //leaning towards moving side and the swaying
+    if (player.onGround) {
+        player.tilt = player.vx * 0.001
+    } else {
+        player.tilt = Math.sin(time * 1.5) * 0.05 + player.vx * 0.001;
+    }
 }
 
 function bands(colors, top, bottom) {
@@ -130,6 +149,7 @@ const SIDE_FRICTION = 260
 const MAX_VX = 160
 const BALLOON_R = 30
 const CEILING_Y = 40
+const VENT_ACCEL = 200
 
 function drawScene() {
     bands(['#9fc7d9'], 0, SEA_Y);
