@@ -22,6 +22,7 @@ function loadImage(src) {
 
 const IMG = {
     balloon: loadImage('art/balloon.png'),
+    galle: loadImage('art/galle.png')
 };
 
 //keyboard controls
@@ -68,13 +69,14 @@ const player = {
     vy: 0,
     tilt: 0,
     onGround: false,
-};
+}
+const camera = { x: 0}
 
 function update(dt) {
     time += dt;
     //up and down
     if (isUpHeld()){
-        player.vy -= RISE_ACCEL * dt // to go forward fast
+        player.vy -= RISE_ACCEL * dt // to rise fast
     } else {
         player.vy += SINK_ACCEL * dt // to fall down fast
     }
@@ -82,7 +84,7 @@ function update(dt) {
         player.vy += VENT_ACCEL *dt
     }
     const maxDown = isDownHeld() ? 280 : MAX_VY
-    player.vy = clamp(player.vy, -MAX_VY, MAX_VY, maxDown) 
+    player.vy = clamp(player.vy, -MAX_VY, maxDown) 
 
     //sideways
     let dir = 0
@@ -97,6 +99,7 @@ function update(dt) {
     //to move
     player.vx = clamp(player.vx, -MAX_VX, MAX_VX)
     player.x += player.vx * dt
+    player.y += player.vy * dt
 
     //grass
     player.onGround = false
@@ -117,8 +120,8 @@ function update(dt) {
         player.x = BALLOON_R
         player.vx = 0    
     }
-    if (player.x > W - BALLOON_R) {
-        player.x = W - BALLOON_R
+    if (player.x > LEVEL_W - BALLOON_R) {
+        player.x = LEVEL_W - BALLOON_R
         player.vx = 0
     }
 
@@ -128,17 +131,25 @@ function update(dt) {
     } else {
         player.tilt = Math.sin(time * 1.5) * 0.05 + player.vx * 0.001;
     }
+
+    updateCamera(dt)
+}
+
+function updateCamera(dt){
+    const target = player.x - W * 0.35
+    camera.x += (target - camera.x) * Math.min(1, 5 * dt)
+    camera.x = clamp(camera.x, 0, LEVEL_W - W)
 }
 
 function bands(colors, top, bottom) {
     const h = (bottom - top) / colors.length;
     for (let i = 0; i < colors.length; i++) {
         ctx.fillStyle = colors[i];
-        ctx.fillRect(0, top + i * H, W, h + 1);
+        ctx.fillRect(0, top + i * h, W, h + 1);
     }
 }
 
-const SEA_Y = 340;
+const SEA_Y = 345;
 const GROUND_Y = 480;
 const BASKET_BOTTOM = 60
 const RISE_ACCEL = 300
@@ -150,15 +161,23 @@ const MAX_VX = 160
 const BALLOON_R = 30
 const CEILING_Y = 40
 const VENT_ACCEL = 200
+const LEVEL_W = 4000
 
 function drawScene() {
-    bands(['#9fc7d9'], 0, SEA_Y);
+    //sky
+    bands(['#B3E7F5', '#B5EFF5', '#C0F0F5', '#CEF0F5', '#DAF2F5'], 0, SEA_Y);
     ctx.fillStyle = '#5f9fb0';
     ctx.fillRect(0, SEA_Y, W, GROUND_Y - SEA_Y);
 
-    ctx.fillStyle = '#8fbf73';
+    //sea
+    ctx.fillStyle = '#54B3BD';
     ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-    ctx.fillStyle = '#76a85e'
+    ctx.fillStyle = '#7DD7E3'
+    ctx.fillRect(0, SEA_Y, W, 20)
+
+    ctx.fillStyle = '#8EE889'
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y)
+    ctx.fillStyle = '#73BD6F'
     ctx.fillRect(0, GROUND_Y + 5, W, 4);
 }
 
@@ -177,9 +196,31 @@ function drawBalloon(b){
     ctx.restore()
 }
 
+function drawBackground(img, factor){
+    if(!img.complete || img.naturalWidth ===0) return
+    const offset = camera.x * factor
+    const x = -(offset % W)
+    ctx.drawImage(img, x, 0, W, H)
+    ctx.drawImage(img,x + W, 0, W, H)
+}
+
 function draw(){
-    drawScene();
-    drawBalloon(player);
+   /* drawScene();
+
+    ctx.save()
+    ctx.translate(-camera.x, 0)
+    drawBalloon(player)
+    ctx.restore()*/
+
+    drawBackground(IMG.galle, 0.15)
+
+    ctx.fillStyle = '#8fbf73'
+    ctx.fillRect(0, GROUND_Y,W,H - GROUND_Y)
+
+    ctx.save()
+    ctx.translate(-camera.x, 0)
+    drawBalloon(player)
+    ctx.restore()
 }
 
 let lastTime = performance.now();
