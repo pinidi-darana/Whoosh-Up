@@ -61,6 +61,23 @@ function moveTowards(value, target, step) {
     return Math.max(value - step, target)
 }
 
+const SEA_Y = 345;
+const GROUND_Y = 480;
+const BASKET_BOTTOM = 60
+const RISE_ACCEL = 300
+const SINK_ACCEL = 120
+const MAX_VY = 180
+const SIDE_ACCEL = 420
+const SIDE_FRICTION = 260
+const MAX_VX = 160
+const BALLOON_R = 30
+const CEILING_Y = 40
+const VENT_ACCEL = 200
+const LEVEL_W = 4000
+const FLAME_MAX = 100
+const FLAME_DRAIN = 2
+const FLAME_BURN_DRAIN = 5
+
 let time = 0;
 const player = {
     x: W / 2,
@@ -69,13 +86,20 @@ const player = {
     vy: 0,
     tilt: 0,
     onGround: false,
+    flame: FLAME_MAX
 }
 const camera = { x: 0}
 
 function update(dt) {
     time += dt;
+    //flame running out
+    const burning = isUpHeld() && player.flame > 0
+    let drain = FLAME_DRAIN
+    if(burning) drain += FLAME_BURN_DRAIN
+    player.flame = Math.max(0, player.flame - drain * dt)
+
     //up and down
-    if (isUpHeld()){
+    if (burning){
         player.vy -= RISE_ACCEL * dt // to rise fast
     } else {
         player.vy += SINK_ACCEL * dt // to fall down fast
@@ -149,20 +173,6 @@ function bands(colors, top, bottom) {
     }
 }
 
-const SEA_Y = 345;
-const GROUND_Y = 480;
-const BASKET_BOTTOM = 60
-const RISE_ACCEL = 300
-const SINK_ACCEL = 120
-const MAX_VY = 180
-const SIDE_ACCEL = 420
-const SIDE_FRICTION = 260
-const MAX_VX = 160
-const BALLOON_R = 30
-const CEILING_Y = 40
-const VENT_ACCEL = 200
-const LEVEL_W = 4000
-
 function drawScene() {
     //sky
     bands(['#B3E7F5', '#B5EFF5', '#C0F0F5', '#CEF0F5', '#DAF2F5'], 0, SEA_Y);
@@ -221,6 +231,10 @@ function draw(){
     ctx.translate(-camera.x, 0)
     drawBalloon(player)
     ctx.restore()
+
+    ctx.fillStyle = '#000000'
+    ctx.font = '20px sans-serif'
+    ctx.fillText('flame: ' + Math.round(player.flame), 20, 30)
 }
 
 let lastTime = performance.now();
@@ -236,6 +250,11 @@ function gameLoop(now) {
     requestAnimationFrame(gameLoop);
 }
 requestAnimationFrame(gameLoop);
+
+
+const PALLETTE = {
+    maroon: '#8e2f3c'
+}
 /*
 //pallette and fonts
 const PALLETTE = {
