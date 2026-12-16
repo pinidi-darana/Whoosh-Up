@@ -265,6 +265,35 @@ function drawOrbs() {
     }
 }
 
+function drawFlameBar(){
+    const iconSize = 44
+    const iconY = 27 - iconSize / 2
+    if (IMG.orb.complete) ctx.drawImage(IMG.orb, 10, iconY, iconSize, iconSize)
+    const x = 10 + iconSize + 4, y = 20, w = 150, h = 14
+    const fraction = player.flame / FLAME_MAX
+
+    const low = player.flame < 30
+    const blink = low && Math.floor(time * 4) % 2 === 0
+
+    ctx.fillStyle = '#E6DAC2'
+    ctx.beginPath()
+    ctx.roundRect(x, y, W, H, 7)
+
+    if (fraction > 0) {
+        ctx.fillStyle = low ? (blink ? '#E9877F': '#8E2F3C') : '#F0A23A'
+        ctx.beginPath()
+        ctx.roundRect(x, y, Math.max(h, w * fraction), h, 7)
+        ctx.fill()
+    }
+
+    ctx.strokeStyle = '#3B2A3A'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, h, 7)
+    ctx.stroke()
+
+}
+
 function draw(){
    /* drawScene();
 
@@ -293,7 +322,7 @@ function draw(){
 
     ctx.fillStyle = '#000000'
     ctx.font = '20px sans-serif'
-    ctx.fillText('flame: ' + Math.round(player.flame), 20, 30)
+    drawFlameBar()
 }
 
 let lastTime = performance.now();
