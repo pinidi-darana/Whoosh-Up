@@ -22,7 +22,8 @@ function loadImage(src) {
 
 const IMG = {
     balloon: loadImage('art/balloon.png'),
-    galle: loadImage('art/galle.png')
+    galle: loadImage('art/galle.png'),
+    orb: loadImage('art/orb.png')
 };
 
 //keyboard controls
@@ -77,6 +78,11 @@ const LEVEL_W = 4000
 const FLAME_MAX = 100
 const FLAME_DRAIN = 2
 const FLAME_BURN_DRAIN = 5
+const ORB_R = 14
+const ORB_REFILL = 25
+const ORB_SPOTS = [
+    [450, 330], [800, 250], [1150, 220], [1850, 300], [2200, 200], [2550, 280], [2900, 230], [3250, 300]
+]
 
 let time = 0;
 const player = {
@@ -89,6 +95,9 @@ const player = {
     flame: FLAME_MAX
 }
 const camera = { x: 0}
+let orbs = ORB_SPOTS.map(function (p, i){
+    return { x: p[0], y: p[1], taken: false, phase:i }
+})
 
 function update(dt) {
     time += dt;
@@ -214,6 +223,20 @@ function drawBackground(img, factor){
     ctx.drawImage(img,x + W, 0, W, H)
 }
 
+function orbY(o){
+    return o.y + Math.sin(time * 2 + o.phase) * 6
+}
+
+function drawOrbs() {
+    const img = IMG.orb
+    if (!img.complete || img.naturalWidth === 0) return
+    const size = ORB_R * 6
+    for (const o of orbs) {
+        if (o.taken) continue
+        ctx. drawImage(img, o.x - size / 2, orbY(o) - size / 2, size, size)
+    }
+}
+
 function draw(){
    /* drawScene();
 
@@ -229,6 +252,7 @@ function draw(){
 
     ctx.save()
     ctx.translate(-camera.x, 0)
+    drawOrbs()
     drawBalloon(player)
     ctx.restore()
 
@@ -252,9 +276,7 @@ function gameLoop(now) {
 requestAnimationFrame(gameLoop);
 
 
-const PALLETTE = {
-    maroon: '#8e2f3c'
-}
+
 /*
 //pallette and fonts
 const PALLETTE = {
