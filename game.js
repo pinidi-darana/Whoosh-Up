@@ -61,6 +61,14 @@ function moveTowards(value, target, step) {
     if (value<target) return Math.min(value + step, target)
     return Math.max(value - step, target)
 }
+function distance(x1, y1, x2, y2) {
+    return Math.hypot(x2 -x1, y2 - y1)
+}
+function balloonTouches(cx, cy, r) {
+    const envelope = distance(player.x, player.y, cx, cy) < r + BALLOON_R
+    const basket = distance(player.x, player.y + BASKET_BOTTOM - 8, cx, cy) < r + 12
+    return envelope || basket
+}
 
 const SEA_Y = 345;
 const GROUND_Y = 480;
@@ -98,6 +106,18 @@ const camera = { x: 0}
 let orbs = ORB_SPOTS.map(function (p, i){
     return { x: p[0], y: p[1], taken: false, phase:i }
 })
+let popups = []
+
+function updateOrbs() {
+    for (const o of orbs) {
+        if (o.taken) continue
+        if (balloonTouches(o.x, orbY(o), ORB_R)){
+            o.taken = true
+            player.flame = Math.min(FLAME_MAX, player.flame + ORB_REFILL)
+            popups.push({x: o.x, y: orbY(o), life: 1})
+        }
+    }
+}
 
 function update(dt) {
     time += dt;
@@ -134,6 +154,8 @@ function update(dt) {
     player.x += player.vx * dt
     player.y += player.vy * dt
 
+    updateOrbs()
+
     //grass
     player.onGround = false
     if (player.y + BASKET_BOTTOM > GROUND_Y) {
@@ -166,6 +188,12 @@ function update(dt) {
     }
 
     updateCamera(dt)
+
+    for (const p of popups) {
+        p.y -= 40 * dt
+        p.life -= dt
+    }
+    popups = popups.filter(function (p) { return p.life > 0})
 }
 
 function updateCamera(dt){
@@ -254,6 +282,13 @@ function draw(){
     ctx.translate(-camera.x, 0)
     drawOrbs()
     drawBalloon(player)
+    for (const p of popups) {
+        ctx.globalAlpha = p.life
+        ctx.fillStyle = '#F0A23A'
+        ctx.font = 'bold 18px sans-serif'
+        ctx.fillText('+' + ORB_REFILL, p.x - 14, p.y)
+    }
+    ctx.globalAlpha = 1
     ctx.restore()
 
     ctx.fillStyle = '#000000'
