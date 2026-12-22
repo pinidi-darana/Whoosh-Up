@@ -100,7 +100,8 @@ const player = {
     vy: 0,
     tilt: 0,
     onGround: false,
-    flame: FLAME_MAX
+    flame: FLAME_MAX,
+    refillGlow: 0,
 }
 const camera = { x: 0}
 let orbs = ORB_SPOTS.map(function (p, i){
@@ -115,6 +116,8 @@ function updateOrbs() {
             o.taken = true
             player.flame = Math.min(FLAME_MAX, player.flame + ORB_REFILL)
             popups.push({x: o.x, y: orbY(o), life: 1})
+
+            player.refillGlow = 0.4
         }
     }
 }
@@ -194,6 +197,8 @@ function update(dt) {
         p.life -= dt
     }
     popups = popups.filter(function (p) { return p.life > 0})
+
+    player.refillGlow = Math.max(0, player.refillGlow - dt)
 }
 
 function updateCamera(dt){
@@ -283,6 +288,13 @@ function drawFlameBar(){
         ctx.fillStyle = low ? (blink ? '#E9877F': '#8E2F3C') : '#F0A23A'
         ctx.beginPath()
         ctx.roundRect(x, y, Math.max(h, w * fraction), h, 7)
+        ctx.fill()
+    }
+
+    if (player.refillGlow > 0 ){
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + player.refillGlow + ')'
+        ctx.beginPath()
+        ctx.roundRect(x, y, w, h, 7)
         ctx.fill()
     }
 
