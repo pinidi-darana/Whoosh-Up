@@ -104,6 +104,10 @@ const HILLS = [
     {x: 1000, w: 450, h: 150},
     {x: 2350, w: 500, h: 200}
 ]
+const RAIN_DRAIN = 30
+const RAIN_CLOUDS = [
+    {x: 2900, y: 280, w: 180}
+]
 
 let time = 0;
 let gameState = 'playing'
@@ -206,6 +210,16 @@ function checkHills(){
     }
 }
 
+function checkRain(dt){
+    for (const c of RAIN_CLOUDS) {
+        const insideX = Math.abs(player.x - c.x) < c.w / 2+18
+        const belowTop = player.y + BASKET_BOTTOM > c.y
+        if (insideX && belowTop) {
+            player.flame = Math.max(0,player.flame - RAIN_DRAIN * dt)
+        }
+    }
+}
+
 function update(dt) {
     time += dt;
     player.safeTime = Math.max(0, player.safeTime - dt)
@@ -246,6 +260,7 @@ function update(dt) {
     updateOrbs()
     updateBirds(dt)
     checkHills()
+    checkRain(dt)
 
     //grass
     player.onGround = false
@@ -425,6 +440,27 @@ function drawHills(){
     }
 }
 
+function drawRain(){
+    for (const c of RAIN_CLOUDS) {
+        const top = c.y+40
+        const fall = GROUND_Y - top
+        ctx.strokeStyle='#6E96C8'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        for (let i=0; i < c.w /14; i++) {
+            const rx = c.x - c.w / 2 + 8 + i * 14
+            const ry = top + (time*260+i*37)%fall
+            ctx.moveTo(rx, ry)
+            ctx.lineTo(rx-3, ry+10)
+        }
+        ctx.stroke()
+        ctx.fillStyle='#8D95A8'
+        ctx.beginPath()
+        ctx.roundRect(c.x - c.w/2, c.y, c.w, 40, 20)
+        ctx.fill()
+    }
+}
+
 function draw(){
    /* drawScene();
 
@@ -442,6 +478,7 @@ function draw(){
     ctx.translate(-camera.x, 0)
     drawHills()
     drawOrbs()
+    drawRain()
     
     drawBirds()
     if (player.safeTime>0 && Math.floor(time*12)%2 === 0) ctx.globalAlpha = 0.4
