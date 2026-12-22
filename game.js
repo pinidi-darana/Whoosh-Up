@@ -87,12 +87,21 @@ const FLAME_MAX = 100
 const FLAME_DRAIN = 2
 const FLAME_BURN_DRAIN = 5
 const ORB_R = 14
-const ORB_REFILL = 25
+const ORB_REFILL = 15
 const ORB_SPOTS = [
     [450, 330], [800, 250], [1150, 220], [1850, 300], [2200, 200], [2550, 280], [2900, 230], [3250, 300]
 ]
+const HEART_MAX = 3
+const SAFE_TIME = 1.5
+const BIRD_R = 15
+const BIRD_SPOTS = [
+    {x: 1500, y: 160, amp: 40, speed: 90},
+    {x: 2300, y: 260, amp: 50, speed: 100},
+    {x: 3100, y: 200, amp: 60, speed: 80}
+]
 
 let time = 0;
+let gameState = 'playing'
 const player = {
     x: W / 2,
     y: 300,
@@ -102,12 +111,21 @@ const player = {
     onGround: false,
     flame: FLAME_MAX,
     refillGlow: 0,
+    hearts: HEART_MAX,
+    safeTime: 0
 }
 const camera = { x: 0}
 let orbs = ORB_SPOTS.map(function (p, i){
     return { x: p[0], y: p[1], taken: false, phase:i }
 })
 let popups = []
+
+function makeBirds() {
+    return BIRD_SPOTS.map(function (b, i){
+        return {x: b.x, y: b.y, baseY: b.y, amp: b.amp, speed: b.speed, phase: i}
+    })
+}
+let birds = makeBirds()
 
 function updateOrbs() {
     for (const o of orbs) {
@@ -122,8 +140,28 @@ function updateOrbs() {
     }
 }
 
+function hitPlayer(pushX, pushY) {
+    player.vx = pushX
+    player.vy = pushY
+    if (player.safeTime > 0) return
+    player.hearts -= 1
+    player.safeTime = SAFE_TIME
+    if (player.hearts <= 0) gameState='failed'
+}
+
+function updateBirds(dt) {
+    for (const b of birds) {
+        if (b.x - camera.x > W + 60) continue
+        b.x -= b.speed * dt
+        b.y = b.baseY + Math.sin(time*2.5 + b.phase)*b.amp
+        if(balloonTouches(b.x, b.y, BIRD_R)) hitPlayer(-150, -60)
+    }
+}
+
 function update(dt) {
     time += dt;
+    player.safeTime = Math.max(0, player.safeTime - dt)
+
     //flame running out
     const burning = isUpHeld() && player.flame > 0
     let drain = FLAME_DRAIN
@@ -158,6 +196,7 @@ function update(dt) {
     player.y += player.vy * dt
 
     updateOrbs()
+    updateBirds(dt)
 
     //grass
     player.onGround = false
@@ -306,6 +345,23 @@ function drawFlameBar(){
 
 }
 
+function drawBirds() {
+    ctx.fillStyle = 'black'
+    for (const b of birds){
+        ctx.beginPath()
+        ctx.arc(b.x, b.y, BIRD_R, 0, Math.PI *2)
+        ctx.fill()
+    }
+}
+
+function drawHearts(){
+    ctx.font = '26px sans-serif'
+    for (let i = 0; i < HEART_MAX; i++) {
+        ctx.fillStyle = i < player.hearts ? '#E9877F': '#E6DAC2'
+        ctx.fillText('❤️', 20+i*28, 76)
+    }
+}
+
 function draw(){
    /* drawScene();
 
@@ -322,19 +378,18 @@ function draw(){
     ctx.save()
     ctx.translate(-camera.x, 0)
     drawOrbs()
+    
+    drawBirds()
+    if (player.safeTime>0 && Math.floor(time*12)%2 === 0) ctx.globalAlpha = 0.4
     drawBalloon(player)
-    for (const p of popups) {
-        ctx.globalAlpha = p.life
-        ctx.fillStyle = '#F0A23A'
-        ctx.font = 'bold 18px sans-serif'
-        ctx.fillText('+' + ORB_REFILL, p.x - 14, p.y)
-    }
+
     ctx.globalAlpha = 1
     ctx.restore()
 
     ctx.fillStyle = '#000000'
     ctx.font = '20px sans-serif'
     drawFlameBar()
+    drawHearts()
 }
 
 let lastTime = performance.now();
