@@ -90,7 +90,7 @@ const FLAME_BURN_DRAIN = 5
 const ORB_R = 14
 const ORB_REFILL = 15
 const ORB_SPOTS = [
-    [450, 330], [800, 250], [1150, 220], [1850, 300], [2200, 200], [2550, 280], [2900, 230], [3250, 300]
+    [450, 330], [800, 250], [1150, 220], [1850, 300], [2200, 200], [2550, 200], [2900, 230], [3250, 300]
 ]
 const HEART_MAX = 3
 const SAFE_TIME = 1.5
@@ -99,6 +99,10 @@ const BIRD_SPOTS = [
     {x: 1500, y: 160, amp: 40, speed: 90},
     {x: 2300, y: 260, amp: 50, speed: 100},
     {x: 3100, y: 200, amp: 60, speed: 80}
+]
+const HILLS = [
+    {x: 1000, w: 450, h: 150},
+    {x: 2350, w: 500, h: 200}
 ]
 
 let time = 0;
@@ -176,6 +180,32 @@ function updateBirds(dt) {
     }
 }
 
+function hillHeight(x){
+    for (const hill of HILLS) {
+        if (x > hill.x && x < hill.x + hill.w){
+            return Math.sin((x - hill.x)/hill.w*Math.PI)*hill.h
+        }
+    }
+    return 0
+}
+
+function checkHills(){
+    const points = [
+        [player.x - 13, player.y + BASKET_BOTTOM],
+        [player.x + 13, player.y + BASKET_BOTTOM],
+        [player.x - BALLOON_R, player.y],
+        [player.x + BALLOON_R, player.y]
+    ]
+    for (const p of points) {
+        const h = hillHeight(p[0])
+        if (h>0 && p[1] > GROUND_Y - h){
+            const goingUp = hillHeight(p[0]+5) > hillHeight(p[0]-5)
+            hitPlayer(goingUp ? -120: 120, -220)
+            return
+        }
+    }
+}
+
 function update(dt) {
     time += dt;
     player.safeTime = Math.max(0, player.safeTime - dt)
@@ -215,6 +245,7 @@ function update(dt) {
 
     updateOrbs()
     updateBirds(dt)
+    checkHills()
 
     //grass
     player.onGround = false
@@ -381,6 +412,19 @@ function drawHearts(){
     }
 }
 
+function drawHills(){
+    ctx.fillStyle = '#73BD6F'
+    for (const hill of HILLS) {
+        ctx.beginPath()
+        ctx.moveTo(hill.x, GROUND_Y)
+        for (let x= hill.x; x <= hill.x + hill.w; x+= 5){
+            ctx.lineTo(x, GROUND_Y - hillHeight(x))
+        }
+        ctx.lineTo(hill.x + hill.w, GROUND_Y)
+        ctx.fill()
+    }
+}
+
 function draw(){
    /* drawScene();
 
@@ -396,6 +440,7 @@ function draw(){
 
     ctx.save()
     ctx.translate(-camera.x, 0)
+    drawHills()
     drawOrbs()
     
     drawBirds()
