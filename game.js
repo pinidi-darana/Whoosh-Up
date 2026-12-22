@@ -31,6 +31,7 @@ const keys = {};
 
 window.addEventListener('keydown', function (e){
     keys[e.code] = true
+    if (e.code === 'KeyR' && gameState === 'failed') resetLevel()
 })
 
 window.addEventListener('keyup', function (e){
@@ -127,6 +128,23 @@ function makeBirds() {
 }
 let birds = makeBirds()
 
+function resetLevel() {
+    player.x = W/2
+    player.y = 300
+    player.vx = 0
+    player.vy = 0
+    player.flame = FLAME_MAX
+    player.shownFlame = FLAME_MAX
+    player.refillGlow = 0
+    player.hearts = HEART_MAX
+    player.safeTime = 0
+    camera.x = 0
+    for (const o of orbs) o.taken = false
+    birds = makeBirds()
+    popups = []
+    gameState = 'playing'
+}
+
 function updateOrbs() {
     for (const o of orbs) {
         if (o.taken) continue
@@ -204,6 +222,7 @@ function update(dt) {
         player.y = GROUND_Y - BASKET_BOTTOM
         if (player.vy > 0) player.vy = 0
         player.onGround= true
+        if (player.flame <= 0) gameState = 'failed'
     }
 
     //limiting at the top
@@ -390,6 +409,18 @@ function draw(){
     ctx.font = '20px sans-serif'
     drawFlameBar()
     drawHearts()
+
+    if (gameState === 'failed') {
+        ctx.fillStyle = 'rgba(59, 42,58, 0.6)'
+        ctx.fillRect(0, 0, W, H)
+        ctx.fillStyle = '#FBF5E8'
+        ctx.textAlign = 'center'
+        ctx.font = 'bold 44px sans-serif'
+        ctx.fillText('Oh noo!', W/2, H/2-10)
+        ctx.font = '22px sans-serif'
+        ctx.fillText('Press R to try again', W/2, H/2+30)
+        ctx.textAlign = 'left'
+    }
 }
 
 let lastTime = performance.now();
@@ -399,7 +430,7 @@ function gameLoop(now) {
     lastTime = now;
     if (dt > 0.05) dt = 0.05;
 
-    update(dt);
+    if (gameState === 'playing') update(dt)
     draw();
 
     requestAnimationFrame(gameLoop);
