@@ -104,10 +104,12 @@ const HILLS = [
     {x: 1000, w: 450, h: 150},
     {x: 2350, w: 500, h: 200}
 ]
-const RAIN_DRAIN = 30
+const RAIN_DRAIN = 60
 const RAIN_CLOUDS = [
-    {x: 2900, y: 280, w: 180}
+    {x: 3100, y: 190, w: 180}
 ]
+const CARD_R = 16
+const CARD_SPOTS = [[1300, 110], [2100, 420], [3150, 120]]
 
 let time = 0;
 let gameState = 'playing'
@@ -121,7 +123,9 @@ const player = {
     flame: FLAME_MAX,
     refillGlow: 0,
     hearts: HEART_MAX,
-    safeTime: 0
+    safeTime: 0,
+    cards: 0,
+    stars: 0,
 }
 const camera = { x: 0}
 let orbs = ORB_SPOTS.map(function (p, i){
@@ -136,7 +140,15 @@ function makeBirds() {
 }
 let birds = makeBirds()
 
+let cards = CARD_SPOTS.map(function (p) {
+    return {x: p[0], y:p[1], taken: false}
+     
+})
+
 function resetLevel() {
+    player.cards = 0
+    player.stars = 0
+    for (const c of cards) c.taken = false
     player.x = W/2
     player.y = 300
     player.vx = 0
@@ -220,6 +232,16 @@ function checkRain(dt){
     }
 }
 
+function updateCards(){
+    for(const c of cards){
+        if(c.taken) continue
+        if(balloonTouches(c.x, c.y, CARD_R)){
+            c.taken = true
+            player.cards += 1
+        }
+    }
+}
+
 function update(dt) {
     time += dt;
     player.safeTime = Math.max(0, player.safeTime - dt)
@@ -258,6 +280,7 @@ function update(dt) {
     player.y += player.vy * dt
 
     updateOrbs()
+    updateCards()
     updateBirds(dt)
     checkHills()
     checkRain(dt)
@@ -461,6 +484,27 @@ function drawRain(){
     }
 }
 
+function drawCards(){
+    for (const c of cards) {
+        if (c.taken) continue
+        ctx.save()
+        ctx.translate(c.x, c.y)
+        ctx.rotate(Math.sin(time * 2+c.x)*0.2)
+        ctx.fillStyle='#FBF5E8'
+        ctx.fillRect(-16, -11, 32, 22)
+        ctx.strokeStyle = '#3B2A3A'
+        ctx.lineWidth = 2
+        ctx.strokeRect(-16, -11, 32,22)
+        ctx.restore()
+    }
+}
+
+function drawCardCount(){
+    ctx.fillStyle = '#3B2A3A'
+    ctx.font='bold 18px sans-serif'
+    ctx.fillText('cards: ' + player.cards + ' / ' + cards.length, 20, 102)
+}
+
 function draw(){
    /* drawScene();
 
@@ -478,6 +522,7 @@ function draw(){
     ctx.translate(-camera.x, 0)
     drawHills()
     drawOrbs()
+    drawCards()
     drawRain()
     
     drawBirds()
@@ -491,6 +536,7 @@ function draw(){
     ctx.font = '20px sans-serif'
     drawFlameBar()
     drawHearts()
+    drawCardCount()
 
     if (gameState === 'failed') {
         ctx.fillStyle = 'rgba(59, 42,58, 0.6)'
@@ -502,6 +548,8 @@ function draw(){
         ctx.font = '22px sans-serif'
         ctx.fillText('Press R to try again', W/2, H/2+30)
         ctx.textAlign = 'left'
+        ctx.margin = 'Right'
+        ctx.fil = 'Red'
     }
 }
 
