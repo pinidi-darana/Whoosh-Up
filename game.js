@@ -31,7 +31,7 @@ const keys = {};
 
 window.addEventListener('keydown', function (e){
     keys[e.code] = true
-    if (e.code === 'KeyR' && gameState === 'failed') resetLevel()
+    if (e.code === 'KeyR' && gameState !== 'playing') resetlevel()
 })
 
 window.addEventListener('keyup', function (e){
@@ -110,6 +110,9 @@ const RAIN_CLOUDS = [
 ]
 const CARD_R = 16
 const CARD_SPOTS = [[1300, 110], [2100, 420], [3150, 120]]
+const LAND_X = 3600
+const LAND_W = 280
+const SAFE_LANDING = 90
 
 let time = 0;
 let gameState = 'playing'
@@ -242,6 +245,22 @@ function updateCards(){
     }
 }
 
+function isOverMat() {
+    return player.x > LAND_X && player.x < LAND_X + LAND_W
+}
+
+function checkLanding(speed){
+    if (gameState !== 'playing') return
+    if (speed > SAFE_LANDING) {
+        hitPlayer(player.vx * 0.3, -130)
+        return
+    }
+    player.stars = 1
+    if (player.cards === cards.length) player.stars += 1
+    if (player.flame > 30) player.stars += 1
+    gameState = 'complete'
+}
+
 function update(dt) {
     time += dt;
     player.safeTime = Math.max(0, player.safeTime - dt)
@@ -288,10 +307,15 @@ function update(dt) {
     //grass
     player.onGround = false
     if (player.y + BASKET_BOTTOM > GROUND_Y) {
+        const landSpeed = player.vy
         player.y = GROUND_Y - BASKET_BOTTOM
         if (player.vy > 0) player.vy = 0
-        player.onGround= true
-        if (player.flame <= 0) gameState = 'failed'
+        player.onGround = true
+        if (isOverMat()) {
+            checkLanding(landSpeed)
+        } else if (player.flame <= 0){
+            gameState = 'failed'
+        }
     }
 
     //limiting at the top
@@ -505,6 +529,40 @@ function drawCardCount(){
     ctx.fillText('cards: ' + player.cards + ' / ' + cards.length, 20, 102)
 }
 
+function drawWinScreen(){
+    ctx.fillStyle='rgba(59,42,58,0.6)'
+    ctx.fillRect(0, 0, W, H)
+    ctx.textAlign='center'
+    ctx.fillStyle='#FBF5E8'
+    ctx.font = 'bold 44px sans-serif'
+    ctx.fillText('Soft landing!', W/2, 180)
+
+    const earned = [true, player.cards === cards.length, player.flame > 30]
+    const names = ['Landed', 'All cards', 'Flame over 30']
+    for (let i=0; i<3; i++){
+        const x = W/2 + (i-1)*150
+        ctx.fillStyle = earned[i] ? '#E8C35A': '#8A7D85'
+        ctx.font = '70px sans-serif'
+        ctx.fillText('★', x, 280)
+        ctx.fillStyle = '#FBF5E8'
+        ctx.font = '18px sans-serif'
+        ctx.fillText(names[i], x, 315)
+    }
+
+    ctx.font = '22px sans-serif'
+    ctx.fillText('Press R to fly again', W/2,390)
+    ctx.textAlign = 'left'
+}
+
+function drawMat(){
+    ctx.fillStyle = '#8E2F3C'
+    ctx.fillRect(LAND_X, GROUND_Y - 4, LAND_W, 12)
+    ctx.fillStyle = '#FBF5E8'
+    for (let x = LAND_X + 10; x < LAND_X + LAND_W - 10; x+=40){
+        ctx.fillRect(x, GROUND_Y-1, 20, 6)
+    }
+}
+
 function draw(){
    /* drawScene();
 
@@ -520,6 +578,7 @@ function draw(){
 
     ctx.save()
     ctx.translate(-camera.x, 0)
+    drawMat()
     drawHills()
     drawOrbs()
     drawCards()
@@ -537,6 +596,8 @@ function draw(){
     drawFlameBar()
     drawHearts()
     drawCardCount()
+
+    if (gameState === 'complete') drawWinScreen()
 
     if (gameState === 'failed') {
         ctx.fillStyle = 'rgba(59, 42,58, 0.6)'
