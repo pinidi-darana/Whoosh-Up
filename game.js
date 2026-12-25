@@ -36,9 +36,13 @@ const keys = {};
 
 window.addEventListener('keydown', function (e){
     keys[e.code] = true
-    const ended = gameState === 'failed' || gameState === 'complete'
-    if (e.code === 'KeyR' && ended) resetLevel()
-    if (e.code === 'KeyM' && ended) gameState = 'select'
+    const stopped = gameState === 'failed' || gameState === 'complete' || gameState === 'paused'
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+        if (gameState === 'playing') gameState = 'paused'
+        else if (gameState === 'paused') gameState = 'playing'
+    }
+    if (e.code === 'KeyR' && stopped) resetLevel()
+    if (e.code === 'KeyM' && stopped) gameState = 'select'
     if (e.code === 'KeyN' && gameState === 'complete' && levelIndex < LEVELS.length - 1) loadLevel(levelIndex + 1)
 })
 
@@ -173,7 +177,8 @@ const LEVELS = [
 
         ],
         hills: [{x: 1650, w: 900, h: 270}, {x: 3050, w: 400, h: 190}],
-        rain: [{x: 3550, y: 190, w: 200}] 
+        rain: [{x: 3550, y: 190, w: 200}],
+        trees: [{x: 1000, y: 200, w: 100}]
     } 
 ]
 let levelIndex = 0
@@ -680,6 +685,18 @@ function drawSelect(){
     ctx.textAlign = 'left'
 }
 
+function drawPause() {
+    ctx.fillStyle = 'rgba(59, 42, 58, 0.6)'
+    ctx.fillRect(0, 0, W, H)
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#FBF5E8'
+    ctx.font = 'bold 44px sans-serif'
+    ctx.fillText('Paused', W/2, H/2-20)
+    ctx.font='22px sans-serif'
+    ctx.fillText('P = keep flying       R = start again     M = all places', W/2, H/2+30)
+    ctx.textAlign = 'left'
+}
+
 function drawWinScreen(){
     ctx.fillStyle='rgba(59,42,58,0.6)'
     ctx.fillRect(0, 0, W, H)
@@ -764,6 +781,7 @@ function draw(){
     drawHearts()
     drawCardCount()
 
+    if (gameState === 'paused') drawPause()
     if (gameState === 'complete') drawWinScreen()
 
     if (gameState === 'failed') {
