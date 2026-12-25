@@ -29,7 +29,7 @@ const IMG = {
     gull: loadImage('art/gull.png'),
     cloud: loadImage('art/cloud.png'),
     card: loadImage('art/card.png'),
-    title: loadImage('art/title.png'),
+    title: loadImage('art/map.png'),
     banner: loadImage('art/banner.png')
 };
 
@@ -676,6 +676,62 @@ function drawTitleBalloon(x, y, h, turn){
     ctx.restore()
 }
 
+function drawTitleGull(t) {
+    if (!IMG.gull.complete) return
+    const x = W+60-(t*60)%(W+200)
+    const y = 300+Math.sin(t*2)*12
+    ctx.drawImage(IMG.gull, x, y, 56, 56*IMG.gull.height /IMG.gull.width)
+}
+
+function drawBanner(){
+    ctx.strokeStyle = '#8C6B57'
+    ctx.lineWidth=5
+    ctx.beginPath()
+    ctx.moveTo(812, 255)
+    ctx.quadraticCurveTo(750, 240, 690, 105)
+    ctx.moveTo(812, 260)
+    ctx.quadraticCurveTo(750,280,690,235)
+    ctx.stroke()
+    if(IMG.banner.width>0)ctx.drawImage(IMG.banner, 20, 70, 680,210)
+}
+
+function drawSign(b, text, color){
+    ctx.save()
+    ctx.translate(b.x + b.w/2, b.y+b.h/2)
+    if (isInside(mouse.x, mouse.y, b)){
+        ctx.scale(1.07, 1.07)
+        ctx.rotate(-0.03)
+    }
+    ctx.fillStyle='#3B2A3A'
+    ctx.beginPath()
+    ctx.roundRect(-b.w/2-4, -b.h/2-4,b.w+8,b.h+14,20)
+    ctx.fill()
+    ctx.fillStyle=color
+    ctx.beginPath()
+    ctx.roundRect(-b.w/2, -b.h/2,b.w,b.h, 16)
+    ctx.fill()
+    ctx.fillStyle='#FBF5E8'
+    ctx.font='31px Chewy, sans-serif'
+    ctx.textAlign='center'
+    ctx.fillText(text,0,11)
+    ctx.restore()
+}
+
+function drawTitle(){
+    const t = performance.now()/1000
+    ctx.fillStyle='#6BB6C2'
+    ctx.fillRect(0,0, W,H)
+    if(IMG.title.width>0) ctx.drawImage(IMG.title, 0, 0, W, H)
+    drawTitleGull(t)
+
+    ctx.save()
+    ctx.translate(0,Math.sin(t*1.6)*6)
+    drawBanner()
+    drawTitleBalloon(850,165,320,0.06)
+    ctx.restore()
+    drawSign(FLY_BTN, "Let's fly!", '#C2413B')
+    drawSign(HELP_BTN, 'How to play', '#2F7D78')
+}
 
 function drawSelect(){
     drawBackground(IMG.galle, 0)
