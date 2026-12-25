@@ -28,7 +28,9 @@ const IMG = {
     orb: loadImage('art/orb.png'),
     gull: loadImage('art/gull.png'),
     cloud: loadImage('art/cloud.png'),
-    card: loadImage('art/card.png')
+    card: loadImage('art/card.png'),
+    title: loadImage('art/title.png'),
+    banner: loadImage('art/banner.png')
 };
 
 //keyboard controls
@@ -83,7 +85,6 @@ function balloonTouches(cx, cy, r) {
     return envelope || basket
 }
 
-const SEA_Y = 345;
 const GROUND_Y = 480;
 const BASKET_BOTTOM = 60
 const RISE_ACCEL = 300
@@ -178,7 +179,6 @@ const LEVELS = [
         ],
         hills: [{x: 1650, w: 900, h: 270}, {x: 3050, w: 400, h: 190}],
         rain: [{x: 3550, y: 190, w: 200}],
-        trees: [{x: 1000, y: 200, w: 100}]
     } 
 ]
 let levelIndex = 0
@@ -457,32 +457,6 @@ function updateCamera(dt){
     camera.x = clamp(camera.x, 0, LEVEL_W - W)
 }
 
-function bands(colors, top, bottom) {
-    const h = (bottom - top) / colors.length;
-    for (let i = 0; i < colors.length; i++) {
-        ctx.fillStyle = colors[i];
-        ctx.fillRect(0, top + i * h, W, h + 1);
-    }
-}
-
-function drawScene() {
-    //sky
-    bands(['#B3E7F5', '#B5EFF5', '#C0F0F5', '#CEF0F5', '#DAF2F5'], 0, SEA_Y);
-    ctx.fillStyle = '#5f9fb0';
-    ctx.fillRect(0, SEA_Y, W, GROUND_Y - SEA_Y);
-
-    //sea
-    ctx.fillStyle = '#54B3BD';
-    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-    ctx.fillStyle = '#7DD7E3'
-    ctx.fillRect(0, SEA_Y, W, 20)
-
-    ctx.fillStyle = '#8EE889'
-    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y)
-    ctx.fillStyle = '#73BD6F'
-    ctx.fillRect(0, GROUND_Y + 5, W, 4);
-}
-
 function drawBalloon(b){
     const img = IMG.balloon;
     if (!img.complete || img.naturalWidth === 0) return;
@@ -532,7 +506,8 @@ function drawFlameBar(){
 
     ctx.fillStyle = '#E6DAC2'
     ctx.beginPath()
-    ctx.roundRect(x, y, W, H, 7)
+    ctx.roundRect(x, y, w, h, 7)
+    ctx.fill()
 
     if (fraction > 0) {
         ctx.fillStyle = low ? (blink ? '#E9877F': '#8E2F3C') : '#F0A23A'
@@ -639,8 +614,8 @@ function levelBox(n) {
     return {x: 120 + (n%3)*250, y: 170 + Math.floor(n/3)*160, w:220, h:130}
 }
 
-const FLY_BTN = {x: 560, y: 270, w: 260, h: 62}
-const HELP_BTN = {x: 560, y: 350, w: 260, h: 62}
+const FLY_BTN = {x: 125, y: 335, w: 215, h: 62}
+const HELP_BTN = {x: 125, y: 420, w: 215, h: 58}
 const BACK_BTN = {x: 380, y: 455, w: 200, h: 54}
 function isInside(mx, my, b){
     return mx>b.x && mx<b.x+b.w && my>b.y && my<b.y + b.h
@@ -684,24 +659,23 @@ function drawButton(b, text) {
     ctx.textAlign = 'left'
 }
 
-function drawTitle(){
-    drawBackground(IMG.galle, 0)
-    if (IMG.balloon.complete) {
-        const h = 330
-        const w = h * IMG.balloon.width / IMG.balloon.height
-        const bob = Math.sin(performance.now() / 700)*12
-        ctx.drawImage(IMG.balloon, 280 - w/2, 105 + bob, w, h)
-    }
-    ctx.textAlign = 'center'
-    ctx.fillStyle = '#3B2A3A'
-    ctx.font = 'bold 72px sans-serif'
-    ctx.fillText('Whoosh Up', 690, 170)
-    ctx.font = '22px sans-serif'
-    ctx.fillText('a little balloon trip around Sri Lanka', 690, 212)
-    ctx.textAlign='left'
-    drawButton(FLY_BTN, 'Fly')
-    drawButton(HELP_BTN, 'How play')
+const mouse = {x: 0, y: 0}
+canvas.addEventListener('mousemove', function (e){
+    const rect = canvas.getBoundingClientRect()
+    mouse.x = (e.clientX - rect.left)*W/rect.width
+    mouse.y = (e.clientY - rect.top)*H/rect.height
+})
+
+function drawTitleBalloon(x, y, h, turn){
+    if (!IMG.balloon.complete) return
+    const w=h*IMG.balloon.width / IMG.balloon.height
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(turn)
+    ctx.drawImage(IMG.balloon, -w /2, -h/2,w, h)
+    ctx.restore()
 }
+
 
 function drawSelect(){
     drawBackground(IMG.galle, 0)
@@ -794,12 +768,6 @@ function drawLandingHint() {
 }
 
 function draw(){
-   /* drawScene();
-
-    ctx.save()
-    ctx.translate(-camera.x, 0)
-    drawBalloon(player)
-    ctx.restore()*/
     if (gameState === 'title'){
         drawTitle()
         return
@@ -830,8 +798,6 @@ function draw(){
     drawLandingHint()
     ctx.restore()
 
-    ctx.fillStyle = '#000000'
-    ctx.font = '20px sans-serif'
     drawFlameBar()
     drawHearts()
     drawCardCount()
@@ -847,10 +813,8 @@ function draw(){
         ctx.font = 'bold 44px sans-serif'
         ctx.fillText('Oh noo!', W/2, H/2-10)
         ctx.font = '22px sans-serif'
-        ctx.fillText('Press R to try again', W/2, H/2+30)
+        ctx.fillText('R = try again     M = all places', W/2, H/2+30)
         ctx.textAlign = 'left'
-        ctx.margin = 'Right'
-        ctx.fil = 'Red'
     }
 }
 let lastTime = performance.now();
@@ -866,59 +830,3 @@ function gameLoop(now) {
     requestAnimationFrame(gameLoop)
 }
 requestAnimationFrame(gameLoop);
-
-/*
-//pallette and fonts
-const PALLETTE = {
-    maroon: '#8e2f3c',
-    saffron: ' #f0a23a',
-    flameCore: '#fbe3a0',
-    teal: '#2f7d78',
-    gold: '#e8c35a',
-    cream: '#f6ecd8',
-    paper: '#fbf5e8',
-    rose: '#e9877f',
-    basket: '#b9804f',
-    basketDark: '#8f5f3a',
-    ink: '#3b2a3a',
-    white: '#ffffff'
-};
-const INK = PALLETTE.ink;
-
-const FONT = '"Baloo 2", "Trebuchet MS", sans-serif';
-
-//small helpers
-function roundRectPath(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-}
-
-function drawText(text, x, y, size, color, align = 'center'){
-    ctx.font = '700' + size + 'px ' + FONT;
-    ctx.textAlign = align;
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.fillStyle = INK;
-    ctx.fillText(text, x + 2, y + 3);
-    ctx.strokeStyle = INK;
-    ctx.fillStyle = color;
-    ctx.fillText(text, x, y);
-}
-
-function drawLabel(text, x, y, size, color, align = 'center', weight = 600){
-    ctx.font = weight + ' ' + size + 'px ' + FONT;
-    ctx.textAlign = align;
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = color;
-    ctx.fillText(text, x, y);
-}
-
-function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
-}
-*/
