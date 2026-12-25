@@ -23,6 +23,7 @@ function loadImage(src) {
 const IMG = {
     balloon: loadImage('art/balloon.png'),
     galle: loadImage('art/galle.png'),
+    ella: loadImage('art/ella.png'),
     orb: loadImage('art/orb.png'),
     gull: loadImage('art/gull.png'),
     cloud: loadImage('art/cloud.png'),
@@ -132,6 +133,23 @@ const LEVELS = [
         ],
         hills: [{x: 1000, w: 450, h: 150}, {x: 2350, w: 500, h: 200}],
         rain: [{x: 3100, y: 190, w: 180}],
+    },
+    {
+        name: 'Ella',
+        bg: 'ella',
+        width: 4400,
+        landX: 4000,
+        landW: 240,
+        orbs: [[500, 300], [850, 220], [1150, 330], [1920, 150], [2250, 300], [2650, 230], [3000, 170], [3450, 280], [3800, 300]],
+        cards: [[1550, 420], [1925, 90], [3600, 120]],
+        birds: [
+            {x: 1300, y: 200, amp: 50, speed: 90},
+            {x: 2300, y: 180, amp: 60, speed: 110},
+            {x: 3300, y: 240, amp: 70, speed: 100},
+            {x: 3800, y: 150, amp: 50, speed: 90}
+        ],
+        hills: [{x: 900, w: 500, h: 170}, {x: 1700, w: 450, h: 220}, {x: 2700, w: 600, h: 190}],
+        rain: [{x: 2450, y: 200, w: 180}]
     }
 ]
 let levelIndex = 0
