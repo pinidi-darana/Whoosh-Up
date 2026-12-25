@@ -108,7 +108,7 @@ const CARD_R = 16
 const SAFE_LANDING = 120
 
 let time = 0;
-let gameState = 'select'
+let gameState = 'title'
 const player = {
     x: W / 2,
     y: 300,
@@ -638,20 +638,70 @@ function drawCardCount(){
 function levelBox(n) {
     return {x: 120 + (n%3)*250, y: 170 + Math.floor(n/3)*160, w:220, h:130}
 }
+
+const FLY_BTN = {x: 560, y: 270, w: 260, h: 62}
+const HELP_BTN = {x: 560, y: 350, w: 260, h: 62}
+const BACK_BTN = {x: 380, y: 455, w: 200, h: 54}
+function isInside(mx, my, b){
+    return mx>b.x && mx<b.x+b.w && my>b.y && my<b.y + b.h
+}
 canvas.addEventListener('click', function (e) {
-    if (gameState !== 'select') return
     const rect = canvas.getBoundingClientRect()
     const mx = (e.clientX - rect.left) * W / rect.width
     const my = (e.clientY - rect.top) * H /rect.height
-    for (let n=0; n< LEVELS.length; n++) {
-        const b = levelBox(n)
-        const inside = mx > b.x && mx < b.x + b.w && my > b.y && my < b.y + b.h
-        if (inside && isUnlocked(n)){
-            loadLevel(n)
-            return
+    if (gameState === 'title'){
+        if (isInside(mx, my, FLY_BTN)) gameState = 'select'
+        if (isInside(mx, my, HELP_BTN)) gameState = 'help'
+        return
+    }
+    if (gameState === 'help'){
+        if (isInside(mx, my, BACK_BTN)) gameState = 'title'
+        return
+    }
+    if (gameState === 'select'){
+        if (isInside(mx, my, BACK_BTN)) gameState = 'title'
+        for (let n = 0; n < LEVELS.length; n++){
+            if (isInside(mx, my, levelBox(n)) && isUnlocked(n)){
+                loadLevel(n)
+                return
+            }
         }
     }
 })
+
+function drawButton(b, text) {
+    ctx.fillStyle = '#FBF5E8'
+    ctx.beginPath()
+    ctx.roundRect(b.x, b.y, b.w, b.h, 16)
+    ctx.fill()
+    ctx.strokeStyle = '#3B2A3A'
+    ctx. lineWidth = 3
+    ctx.stroke()
+    ctx.fillStyle='#3B2A3A'
+    ctx.font = 'bold 24px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(text, b.x + b.w/2, b.y+b.h/2+8)
+    ctx.textAlign = 'left'
+}
+
+function drawTitle(){
+    drawBackground(IMG.galle, 0)
+    if (IMG.balloon.complete) {
+        const h = 330
+        const w = h * IMG.balloon.width / IMG.balloon.height
+        const bob = Math.sin(performance.now() / 700)*12
+        ctx.drawImage(IMG.balloon, 280 - w/2, 105 + bob, w, h)
+    }
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#3B2A3A'
+    ctx.font = 'bold 72px sans-serif'
+    ctx.fillText('Whoosh Up', 690, 170)
+    ctx.font = '22px sans-serif'
+    ctx.fillText('a little balloon trip around Sri Lanka', 690, 212)
+    ctx.textAlign='left'
+    drawButton(FLY_BTN, 'Fly')
+    drawButton(HELP_BTN, 'How play')
+}
 
 function drawSelect(){
     drawBackground(IMG.galle, 0)
@@ -683,6 +733,7 @@ function drawSelect(){
         }
     }
     ctx.textAlign = 'left'
+    drawButton(BACK_BTN, 'Back')
 }
 
 function drawPause() {
@@ -749,6 +800,10 @@ function draw(){
     ctx.translate(-camera.x, 0)
     drawBalloon(player)
     ctx.restore()*/
+    if (gameState === 'title'){
+        drawTitle()
+        return
+    }
     if (gameState === 'select') {
         drawSelect()
         return
