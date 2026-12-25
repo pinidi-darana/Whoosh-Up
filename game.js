@@ -24,6 +24,7 @@ const IMG = {
     balloon: loadImage('art/balloon.png'),
     galle: loadImage('art/galle.png'),
     ella: loadImage('art/ella.png'),
+    sigiriya: loadImage('art/sigiriya.png'),
     orb: loadImage('art/orb.png'),
     gull: loadImage('art/gull.png'),
     cloud: loadImage('art/cloud.png'),
@@ -153,7 +154,25 @@ const LEVELS = [
         ],
         hills: [{x: 900, w: 500, h: 170}, {x: 1700, w: 450, h: 220}, {x: 2700, w: 600, h: 190}],
         rain: [{x: 2450, y: 200, w: 180}]
-    }
+    },
+    {
+        name: 'Sigiriya',
+        bg: 'sigiriya',
+        width: 4600,
+        landX: 4200,
+        landW: 220,
+        orbs: [[450, 300],[800, 200], [1150, 330], [1500, 260], [1800, 140], [2100, 110], [2450, 160], [2850, 320], [3200, 220], [3600, 300], [3950, 250]],
+        cards: [[1000, 420], [2100, 70], [3400, 110]],
+        birds: [
+            {x: 900, y: 260, amp: 60, speed: 100 },
+            {x: 1450, y: 160, amp: 50, speed: 90},
+            {x: 2750, y: 180, amp: 70, speed: 110},
+            {x: 3300, y: 280, amp: 60, speed: 100},
+            {x: 3900, y: 150, amp: 50, speed: 120}
+        ],
+        hills: [{x: 1650, w: 900, h: 270}, {x: 3050, w: 400, h: 130}],
+        rain: [{x: 3550, y: 190, w: 200}]
+    } 
 ]
 let levelIndex = 0
 let level = LEVELS[0]
@@ -177,7 +196,7 @@ function saveStars(){
     try {
         localStorage.setItem('whoosh-up', JSON.stringify(savedStars))
     } catch (err) {
-    }
+    } 
 }
 function isUnlocked(n) {
     return n === 0 || savedStars[n - 1]>0
