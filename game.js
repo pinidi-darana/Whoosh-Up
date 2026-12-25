@@ -35,7 +35,10 @@ const keys = {};
 
 window.addEventListener('keydown', function (e){
     keys[e.code] = true
-    if (e.code === 'KeyR' && gameState !== 'playing') resetLevel()
+    const ended = gameState === 'failed' || gameState === 'complete'
+    if (e.code === 'KeyR' && ended) resetLevel()
+    if (e.code === 'KeyM' && ended) gameState = 'select'
+    if (e.code === 'KeyN' && gameState === 'complete' && levelIndex < LEVELS.length - 1) loadLevel(levelIndex + 1)
 })
 
 window.addEventListener('keyup', function (e){
@@ -100,7 +103,7 @@ const CARD_R = 16
 const SAFE_LANDING = 120
 
 let time = 0;
-let gameState = 'playing'
+let gameState = 'select'
 const player = {
     x: W / 2,
     y: 300,
@@ -162,6 +165,14 @@ let CARD_SPOTS = level.cards
 let BIRD_SPOTS = level.birds
 let HILLS = level.hills
 let RAIN_CLOUDS = level.rain
+
+let savedStars = LEVELS.map(function () {return 0})
+function saveStars(){
+    savedStars[levelIndex] = Math.max(savedStars[levelIndex], player.stars)
+}
+function isUnlocked(n) {
+    return n === 0 || savedStars[n - 1]>0
+}
 
 let orbs = ORB_SPOTS.map(function (p, i){
     return { x: p[0], y: p[1], taken: false, phase:i }
@@ -310,6 +321,7 @@ function checkLanding(speed){
     player.stars = 1
     if (player.cards === cards.length) player.stars += 1
     if (player.flame > 30) player.stars += 1
+    saveStars()
     gameState = 'complete'
 }
 
@@ -588,6 +600,56 @@ function drawCardCount(){
     ctx.fillText('cards: ' + player.cards + ' / ' + cards.length, 20, 102)
 }
 
+function levelBox(n) {
+    return {x: 120 + (n%3)*250, y: 170 + Math.floor(n/3)*160, w:220, h:130}
+}
+canvas.addEventListener('click', function (e) {
+    if (gameState !== 'select') return
+    const rect = canvas.getBoundingClientRect()
+    const mx = (e.clientX - rect.left) * W / rect.width
+    const my = (e.clientY - rect.top) * H /rect.height
+    for (let n=0; n< LEVELS.length; n++) {
+        const b = levelBox(n)
+        const inside = mx > b.x && mx < b.x + b.w && my > b.y && my < b.y + b.h
+        if (inside && isUnlocked(n)){
+            loadLevel(n)
+            return
+        }
+    }
+})
+
+function drawSelect(){
+    drawBackground(IMG.galle, 0)
+    ctx.fillStyle = 'rgba(59, 42, 58, 0.45)'
+    ctx.fillRect(0, 0, W, H)
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#FBF5E8'
+    ctx.font = 'bold 44px sans-serif'
+    ctx.fillText('Where to?', W/2, 110)
+    for (let n=0; n < LEVELS.length; n++) {
+        const b = levelBox(n)
+        const open = isUnlocked(n)
+        ctx.fillStyle = open ? '#FBF5E8' : '#A89FA3'
+        ctx.beginPath()
+        ctx.roundRect(b.x, b.y, b.w, b.h, 14)
+        ctx.fill()
+        ctx.fillStyle = '#3B2A3A'
+        ctx.font = 'bold 22px sans-serif'
+        ctx.fillText((n+1) + '. ' + LEVELS[n].name, b.x + b.w / 2, b.y + 50)
+        if (open) {
+            ctx.font = '30px sans-serif'
+            for (let i = 0; i < 3; i++) {
+                ctx.fillStyle = i < savedStars[n] ? '#E8A93A' : '#D8CDB8'
+                ctx.fillText('★', b.x + b.w/2 + (i-1)*36, b.y +95)
+            }
+        } else {
+            ctx.font = '18px sans-serif'
+            ctx.fillText('land in the last place first', b.x + b.w/2, b.y +90)
+        }
+    }
+    ctx.textAlign = 'left'
+}
+
 function drawWinScreen(){
     ctx.fillStyle='rgba(59,42,58,0.6)'
     ctx.fillRect(0, 0, W, H)
@@ -609,7 +671,7 @@ function drawWinScreen(){
     }
 
     ctx.font = '22px sans-serif'
-    ctx.fillText('Press R to fly again', W/2,390)
+    ctx.fillText('R = again     N = next place      M = all places', W/2,390)
     ctx.textAlign = 'left'
 }
 
@@ -640,6 +702,10 @@ function draw(){
     ctx.translate(-camera.x, 0)
     drawBalloon(player)
     ctx.restore()*/
+    if (gameState === 'select') {
+        drawSelect()
+        return
+    }
 
     drawBackground(IMG[level.bg], 0.15)
 
