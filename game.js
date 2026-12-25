@@ -472,10 +472,15 @@ function drawBirds() {
 
 function drawHearts(){
     ctx.font = '26px sans-serif'
+    ctx.fillStyle='#D9404A'
     for (let i = 0; i < HEART_MAX; i++) {
-        ctx.fillStyle = i < player.hearts ? '#E9877F': '#E6DAC2'
+        const lost = i >= player.hearts
+        const justLost = i === player.hearts
+        ctx.globalAlpha = lost?0.2:1
+        if (justLost && Math.floor(time*10)%2===0) ctx.globalAlpha = 1
         ctx.fillText('❤️', 20+i*28, 76)
     }
+    ctx.globalAlpha = 1
 }
 
 function drawHills(){
