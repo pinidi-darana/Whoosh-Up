@@ -165,10 +165,19 @@ let CARD_SPOTS = level.cards
 let BIRD_SPOTS = level.birds
 let HILLS = level.hills
 let RAIN_CLOUDS = level.rain
+let savedStars = LEVELS.map(function() {return 0})
+try {
+    const old = JSON.parse(localStorage.getItem('whoosh-up'))
+    if (old) savedStars = LEVELS.map(function (l, i){return old[i] || 0})
+} catch (err) {
+}
 
-let savedStars = LEVELS.map(function () {return 0})
 function saveStars(){
     savedStars[levelIndex] = Math.max(savedStars[levelIndex], player.stars)
+    try {
+        localStorage.setItem('whoosh-up', JSON.stringify(savedStars))
+    } catch (err) {
+    }
 }
 function isUnlocked(n) {
     return n === 0 || savedStars[n - 1]>0
