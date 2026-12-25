@@ -34,7 +34,7 @@ const keys = {};
 
 window.addEventListener('keydown', function (e){
     keys[e.code] = true
-    if (e.code === 'KeyR' && gameState !== 'playing') resetlevel()
+    if (e.code === 'KeyR' && gameState !== 'playing') resetLevel()
 })
 
 window.addEventListener('keyup', function (e){
@@ -115,7 +115,7 @@ const CARD_R = 16
 const CARD_SPOTS = [[1300, 110], [2100, 420], [3150, 120]]
 const LAND_X = 3600
 const LAND_W = 280
-const SAFE_LANDING = 90
+const SAFE_LANDING = 120
 
 let time = 0;
 let gameState = 'playing'
@@ -255,7 +255,7 @@ function isOverMat() {
 function checkLanding(speed){
     if (gameState !== 'playing') return
     if (speed > SAFE_LANDING) {
-        hitPlayer(player.vx * 0.3, -130)
+        hitPlayer(player.vx * 0.3, -100)
         return
     }
     player.stars = 1
@@ -573,6 +573,17 @@ function drawMat(){
     }
 }
 
+function drawLandingHint() {
+    const nearMat = player.x > LAND_X - 100 && player.x < LAND_X + LAND_W + 100
+    if (gameState !== 'playing' || player.onGround || !nearMat) return
+    const tooFast = player.vy > SAFE_LANDING
+    ctx.font = 'bold 18px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillStyle = tooFast ? '#8E2F3C': '#2F7D78'
+    ctx.fillText(tooFast ? 'Too fast! Tap UP' : 'Gentle... good!', player.x, player.y - 45)
+    ctx.textAlign = 'left'
+}
+
 function draw(){
    /* drawScene();
 
@@ -599,6 +610,7 @@ function draw(){
     drawBalloon(player)
 
     ctx.globalAlpha = 1
+    drawLandingHint()
     ctx.restore()
 
     ctx.fillStyle = '#000000'
@@ -631,9 +643,9 @@ function gameLoop(now) {
     if (dt > 0.05) dt = 0.05;
 
     if (gameState === 'playing') update(dt)
-    draw();
+    draw()
 
-    requestAnimationFrame(gameLoop);
+    requestAnimationFrame(gameLoop)
 }
 requestAnimationFrame(gameLoop);
 
