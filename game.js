@@ -86,35 +86,16 @@ const MAX_VX = 160
 const BALLOON_R = 30
 const CEILING_Y = 40
 const VENT_ACCEL = 200
-const LEVEL_W = 4000
 const FLAME_MAX = 100
 const FLAME_DRAIN = 2
 const FLAME_BURN_DRAIN = 5
 const ORB_R = 14
 const ORB_REFILL = 15
-const ORB_SPOTS = [
-    [450, 330], [800, 250], [1150, 220], [1850, 300], [2200, 200], [2550, 200], [2900, 230], [3250, 300]
-]
 const HEART_MAX = 3
 const SAFE_TIME = 1.5
 const BIRD_R = 14
-const BIRD_SPOTS = [
-    {x: 1500, y: 160, amp: 40, speed: 90},
-    {x: 2300, y: 260, amp: 50, speed: 100},
-    {x: 3100, y: 200, amp: 60, speed: 80}
-]
-const HILLS = [
-    {x: 1000, w: 450, h: 150},
-    {x: 2350, w: 500, h: 200}
-]
 const RAIN_DRAIN = 60
-const RAIN_CLOUDS = [
-    {x: 3100, y: 190, w: 180}
-]
 const CARD_R = 16
-const CARD_SPOTS = [[1300, 110], [2100, 420], [3150, 120]]
-const LAND_X = 3600
-const LAND_W = 280
 const SAFE_LANDING = 120
 
 let time = 0;
@@ -134,6 +115,36 @@ const player = {
     stars: 0,
 }
 const camera = { x: 0}
+
+const LEVELS = [
+    {
+        name: 'Galle Fort',
+        bg: 'galle',
+        width: 4000,
+        landX: 3600,
+        landW: 280,
+        orbs: [[450, 330],[800, 250],[1150, 320], [1500, 220], [1850, 300], [2200, 200], [2550, 200], [2900, 230], [3250, 300]],
+        cards: [[1300, 110], [2100, 420], [3150, 120]],
+        birds: [
+            {x: 1500, y: 160, amp: 40, speed: 90},
+            {x: 2300, y: 260, amp: 50, speed: 100},
+            {x: 3100, y: 200, amp: 60, speed: 80}
+        ],
+        hills: [{x: 1000, w: 450, h: 150}, {x: 2350, w: 500, h: 200}],
+        rain: [{x: 3100, y: 190, w: 180}],
+    }
+]
+let levelIndex = 0
+let level = LEVELS[0]
+let LEVEL_W = level.width
+let LAND_X = level.landX
+let LAND_W = level.landW
+let ORB_SPOTS = level.orbs
+let CARD_SPOTS = level.cards
+let BIRD_SPOTS = level.birds
+let HILLS = level.hills
+let RAIN_CLOUDS = level.rain
+
 let orbs = ORB_SPOTS.map(function (p, i){
     return { x: p[0], y: p[1], taken: false, phase:i }
 })
@@ -150,6 +161,26 @@ let cards = CARD_SPOTS.map(function (p) {
     return {x: p[0], y:p[1], taken: false}
      
 })
+
+function loadLevel(n) {
+    levelIndex = n
+    level = LEVELS[n]
+    LEVEL_W = level.width
+    LAND_X = level.landX
+    LAND_W = level.landW
+    ORB_SPOTS = level.orbs
+    CARD_SPOTS = level.cards
+    BIRD_SPOTS = level.birds
+    HILLS = level.hills
+    RAIN_CLOUDS = level.rain
+    orbs = ORB_SPOTS.map(function(p, i){
+        return {x: p[0], y: p[1], taken: false, phase: i}
+    })
+    cards = CARD_SPOTS.map(function (p){
+        return {x: p[0], y: p[1], taken: false}
+    })
+    resetLevel()
+}
 
 function resetLevel() {
     player.cards = 0
@@ -592,7 +623,7 @@ function draw(){
     drawBalloon(player)
     ctx.restore()*/
 
-    drawBackground(IMG.galle, 0.15)
+    drawBackground(IMG[level.bg], 0.15)
 
     ctx.fillStyle = '#8fbf73'
     ctx.fillRect(0, GROUND_Y,W,H - GROUND_Y)
@@ -648,8 +679,6 @@ function gameLoop(now) {
     requestAnimationFrame(gameLoop)
 }
 requestAnimationFrame(gameLoop);
-
-
 
 /*
 //pallette and fonts
