@@ -23,7 +23,10 @@ function loadImage(src) {
 const IMG = {
     balloon: loadImage('art/balloon.png'),
     galle: loadImage('art/galle.png'),
-    orb: loadImage('art/orb.png')
+    orb: loadImage('art/orb.png'),
+    gull: loadImage('art/gull.png'),
+    cloud: loadImage('art/cloud.png'),
+    card: loadImage('art/card.png')
 };
 
 //keyboard controls
@@ -94,7 +97,7 @@ const ORB_SPOTS = [
 ]
 const HEART_MAX = 3
 const SAFE_TIME = 1.5
-const BIRD_R = 15
+const BIRD_R = 14
 const BIRD_SPOTS = [
     {x: 1500, y: 160, amp: 40, speed: 90},
     {x: 2300, y: 260, amp: 50, speed: 100},
@@ -458,11 +461,12 @@ function drawFlameBar(){
 }
 
 function drawBirds() {
-    ctx.fillStyle = 'black'
+    const img = IMG.gull
+    if (!img.complete || img.naturalWidth === 0)return
+    const w = 52
+    const h = w*img.naturalHeight/img.naturalWidth
     for (const b of birds){
-        ctx.beginPath()
-        ctx.arc(b.x, b.y, BIRD_R, 0, Math.PI *2)
-        ctx.fill()
+        ctx.drawImage(img, b.x - w/2, b.y - h/2, w, h)
     }
 }
 
@@ -488,6 +492,7 @@ function drawHills(){
 }
 
 function drawRain(){
+    const img = IMG.cloud
     for (const c of RAIN_CLOUDS) {
         const top = c.y+40
         const fall = GROUND_Y - top
@@ -501,24 +506,24 @@ function drawRain(){
             ctx.lineTo(rx-3, ry+10)
         }
         ctx.stroke()
-        ctx.fillStyle='#8D95A8'
-        ctx.beginPath()
-        ctx.roundRect(c.x - c.w/2, c.y, c.w, 40, 20)
-        ctx.fill()
+        if (img.complete && img.naturalWidth > 0){
+            const h = c.w * img.naturalHeight / img. naturalWidth
+            ctx.drawImage(img, c.x - c.w / 2, c.y + 44 - h, c.w, h)
+        }
     }
 }
 
 function drawCards(){
+    const img = IMG.card
+    if (!img.complete || img.naturalWidth === 0) return
+    const w = 40
+    const h = w*img.naturalHeight/img.naturalWidth
     for (const c of cards) {
         if (c.taken) continue
         ctx.save()
         ctx.translate(c.x, c.y)
         ctx.rotate(Math.sin(time * 2+c.x)*0.2)
-        ctx.fillStyle='#FBF5E8'
-        ctx.fillRect(-16, -11, 32, 22)
-        ctx.strokeStyle = '#3B2A3A'
-        ctx.lineWidth = 2
-        ctx.strokeRect(-16, -11, 32,22)
+        ctx.drawImage(img, -w/2, -h/2, w, h)
         ctx.restore()
     }
 }
@@ -613,7 +618,6 @@ function draw(){
         ctx.fil = 'Red'
     }
 }
-
 let lastTime = performance.now();
 
 function gameLoop(now) {
