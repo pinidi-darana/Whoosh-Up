@@ -22,6 +22,7 @@ function loadImage(src) {
 
 const IMG = {
     balloon: loadImage('art/balloon.png'),
+    balloonBig: loadImage('art/balloon-big.png'),
     galle: loadImage('art/galle.png'),
     ella: loadImage('art/ella.png'),
     sigiriya: loadImage('art/sigiriya.png'),
@@ -30,7 +31,8 @@ const IMG = {
     cloud: loadImage('art/cloud.png'),
     card: loadImage('art/card.png'),
     title: loadImage('art/map.png'),
-    banner: loadImage('art/banner.png')
+    banner: loadImage('art/banner.png'),
+    help: loadImage('art/help.png')
 };
 
 //keyboard controls
@@ -667,12 +669,12 @@ canvas.addEventListener('mousemove', function (e){
 })
 
 function drawTitleBalloon(x, y, h, turn){
-    if (!IMG.balloon.complete) return
-    const w=h*IMG.balloon.width / IMG.balloon.height
+    if (!IMG.balloonBig.complete) return
+    const w=h*IMG.balloonBig.width / IMG.balloonBig.height
     ctx.save()
     ctx.translate(x,y)
     ctx.rotate(turn)
-    ctx.drawImage(IMG.balloon, -w /2, -h/2,w, h)
+    ctx.drawImage(IMG.balloonBig, -w /2, -h/2,w, h)
     ctx.restore()
 }
 
@@ -732,6 +734,30 @@ function drawTitle(){
     drawSign(FLY_BTN, "Let's fly!", '#C2413B')
     drawSign(HELP_BTN, 'How to play', '#2F7D78')
 }
+
+const HELP_KEYS=['go up', 'move sideways', 'come down faster', 'pause']
+const HELP_THINGS = ['fuel for your flame', 'collect all three for a star', 'loses a heart', 'eats your flame']
+
+function drawHelp(){
+    ctx.fillStyle='#6BB6C2'
+    ctx.fillRect(0, 0, W, H)
+    if (IMG.help.width > 0) ctx.drawImage(IMG.help, 0, 0, W, H)
+    
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#C2413B'
+    ctx.font = '32px Chewy, sans-serif'
+    ctx.fillText('Land softly on the mat to win!', 260, 375)
+    ctx.textAlign='left'
+    ctx.fillStyle='#3B2A3A'
+    ctx.font='25px Chewy, sans-serif'
+    for (let i=0; i<4; i++) {
+        const y = 138+i*55
+        ctx.fillText(HELP_KEYS[i], 215, y)
+        ctx.fillText(HELP_THINGS[i], 615,y)
+    }
+    drawSign(BACK_BTN, 'Back', '#C2413B')
+}
+
 
 function drawSelect(){
     drawBackground(IMG.galle, 0)
@@ -826,6 +852,10 @@ function drawLandingHint() {
 function draw(){
     if (gameState === 'title'){
         drawTitle()
+        return
+    }
+    if (gameState === 'help') {
+        drawHelp()
         return
     }
     if (gameState === 'select') {
