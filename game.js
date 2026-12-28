@@ -513,11 +513,22 @@ function drawOrbs() {
     }
 }
 
+function drawStats(){
+    ctx.fillStyle='#3B2A3A'
+    ctx.beginPath()
+    ctx.roundRect(10, 10, 236, 94, 16)
+    ctx.fill()
+    ctx.fillStyle='#FBF5E8'
+    ctx.beginPath()
+    ctx.roundRect(13, 13, 230, 84, 13)
+    ctx.fill()
+}
+
 function drawFlameBar(){
     const iconSize = 44
-    const iconY = 27 - iconSize / 2
-    if (IMG.orb.complete) ctx.drawImage(IMG.orb, 10, iconY, iconSize, iconSize)
-    const x = 10 + iconSize + 4, y = 20, w = 150, h = 14
+    const iconY = 36 - iconSize / 2
+    if (IMG.orb.complete) ctx.drawImage(IMG.orb, 16, iconY, iconSize, iconSize)
+    const x = 62, y = 27, w = 168, h = 18
     const fraction = player.flame / FLAME_MAX
 
     const low = player.flame < 30
@@ -568,7 +579,7 @@ function drawHearts(){
         const justLost = i === player.hearts
         ctx.globalAlpha = lost?0.2:1
         if (justLost && Math.floor(time*10)%2===0) ctx.globalAlpha = 1
-        ctx.fillText('❤️', 20+i*28, 76)
+        ctx.fillText('❤️', 22+i*29, 82)
     }
     ctx.globalAlpha = 1
 }
@@ -624,9 +635,15 @@ function drawCards(){
 }
 
 function drawCardCount(){
-    ctx.fillStyle = '#3B2A3A'
-    ctx.font='bold 18px sans-serif'
-    ctx.fillText('cards: ' + player.cards + ' / ' + cards.length, 20, 102)
+    const img = IMG.card
+    if (img.width === 0) return
+    const w = 32
+    const h = w * img.height / img.width
+    for (let i=0; i<cards.length; i++){
+        ctx.globalAlpha=i<player.cards ? 1:0.25
+        ctx.drawImage(img, 124 +i*37, 73 - h /2, w, h)
+    }
+    ctx.globalAlpha=1
 }
 
 function levelBox(n) {
@@ -926,9 +943,13 @@ function draw(){
     drawLandingHint()
     ctx.restore()
 
-    drawFlameBar()
-    drawHearts()
-    drawCardCount()
+    if (gameState !== 'complete'){
+        drawStats()
+        drawFlameBar()
+        drawHearts()
+        drawCardCount()
+    }
+
 
     if (gameState === 'paused') drawPause()
     if (gameState === 'complete') drawWinScreen()
