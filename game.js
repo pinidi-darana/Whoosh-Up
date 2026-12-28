@@ -653,6 +653,11 @@ function levelBox(n) {
 const FLY_BTN = {x: 125, y: 335, w: 215, h: 62}
 const HELP_BTN = {x: 125, y: 420, w: 215, h: 58}
 const BACK_BTN = {x: 380, y: 455, w: 200, h: 54}
+const PAUSE_BTN = {x: 896, y:16, w: 46, h: 46}
+const GO_BTN = {x: 365, y: 210, w: 230, h: 56}
+const AGAIN_BTN = {x: 365, y: 290, w: 230, h: 56}
+const PLACES_BTN = {x: 365, y:370, w: 230, h:56}
+
 function isInside(mx, my, b){
     return mx>b.x && mx<b.x+b.w && my>b.y && my<b.y + b.h
 }
@@ -660,6 +665,16 @@ canvas.addEventListener('click', function (e) {
     const rect = canvas.getBoundingClientRect()
     const mx = (e.clientX - rect.left) * W / rect.width
     const my = (e.clientY - rect.top) * H /rect.height
+    if (gameState === 'playing'){
+        if (isInside(mx, my, PAUSE_BTN)) gameState = 'paused'
+        return
+    }
+    if (gameState === 'paused' || gameState === 'failed'){
+        if (gameState === 'paused' && isInside(mx, my, GO_BTN)) gameState = 'playing'
+        if (isInside(mx, my, AGAIN_BTN)) resetLevel()
+        if (isInside(mx, my, PLACES_BTN)) gameState = 'select'
+        return
+    }
     if (gameState === 'title'){
         if (isInside(mx, my, FLY_BTN)) gameState = 'select'
         if (isInside(mx, my, HELP_BTN)) gameState = 'help'
@@ -821,16 +836,24 @@ function drawSelect(){
     drawButton(BACK_BTN, 'Back', '#C2413B')
 }
 
+function drawPauseButton(){
+    drawSign(PAUSE_BTN, ' ', '#FBF5E8')
+    ctx.fillStyle = '#3B2A3A'
+    ctx.fillRect(PAUSE_BTN.x + 13, PAUSE_BTN.y + 12, 7, 22)
+    ctx.fillRect(PAUSE_BTN.x + 26, PAUSE_BTN.y + 12, 7, 22)
+}
+
 function drawPause() {
     ctx.fillStyle = 'rgba(59, 42, 58, 0.6)'
     ctx.fillRect(0, 0, W, H)
     ctx.textAlign = 'center'
     ctx.fillStyle = '#FBF5E8'
-    ctx.font = 'bold 44px sans-serif'
-    ctx.fillText('Paused', W/2, H/2-20)
-    ctx.font='22px sans-serif'
-    ctx.fillText('P = keep flying       R = start again     M = all places', W/2, H/2+30)
+    ctx.font = '64px Chewy, sans-serif'
+    ctx.fillText('Paused', W/2, 165)
     ctx.textAlign = 'left'
+    drawSign(GO_BTN, 'Keep flying', '#2F7D78')
+    drawSign(AGAIN_BTN, 'Start again', '#E8902E')
+    drawSign(PLACES_BTN, 'All places', '#C2413B')
 }
 
 function drawWinScreen(){
@@ -950,6 +973,7 @@ function draw(){
         drawCardCount()
     }
 
+    if (gameState==='playing') drawPauseButton()
 
     if (gameState === 'paused') drawPause()
     if (gameState === 'complete') drawWinScreen()
