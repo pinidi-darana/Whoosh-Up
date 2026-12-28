@@ -983,11 +983,11 @@ function draw(){
         ctx.fillRect(0, 0, W, H)
         ctx.fillStyle = '#FBF5E8'
         ctx.textAlign = 'center'
-        ctx.font = 'bold 44px sans-serif'
-        ctx.fillText('Oh noo!', W/2, H/2-10)
-        ctx.font = '22px sans-serif'
-        ctx.fillText('R = try again     M = all places', W/2, H/2+30)
+        ctx.font = '64px Chewy, sans-serif'
+        ctx.fillText('Oh noo!', W/2, 230)
         ctx.textAlign = 'left'
+        drawSign(AGAIN_BTN, 'Try again', '#E8902E')
+        drawSign(PLACES_BTN, 'All places', '#C2413B')
     }
 }
 let lastTime = performance.now();
