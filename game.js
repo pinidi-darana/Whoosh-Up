@@ -36,7 +36,8 @@ const IMG = {
     postcard: loadImage('art/postcard.png'),
     gallePhoto: loadImage('art/galle-photo.jpg'),
     ellaPhoto:loadImage('art/ella-photo.jpg'),
-    sigiriyaPhoto: loadImage('art/sigiriya-photo.jpg')    
+    sigiriyaPhoto: loadImage('art/sigiriya-photo.jpg'),
+    select: loadImage('art/levels.png')    
 };
 
 //keyboard controls
@@ -629,7 +630,7 @@ function drawCardCount(){
 }
 
 function levelBox(n) {
-    return {x: 120 + (n%3)*250, y: 170 + Math.floor(n/3)*160, w:220, h:130}
+    return {x: 65 + n *290, y: 145, w: 250, h:235}
 }
 
 const FLY_BTN = {x: 125, y: 335, w: 215, h: 62}
@@ -776,36 +777,31 @@ function drawHelp(){
 
 
 function drawSelect(){
-    drawBackground(IMG.galle, 0)
-    ctx.fillStyle = 'rgba(59, 42, 58, 0.45)'
-    ctx.fillRect(0, 0, W, H)
+    if (IMG.select.width > 0) ctx.drawImage(IMG.select, 0, 0, W, H)
     ctx.textAlign = 'center'
-    ctx.fillStyle = '#FBF5E8'
-    ctx.font = 'bold 44px sans-serif'
-    ctx.fillText('Where to?', W/2, 110)
     for (let n=0; n < LEVELS.length; n++) {
-        const b = levelBox(n)
-        const open = isUnlocked(n)
-        ctx.fillStyle = open ? '#FBF5E8' : '#A89FA3'
-        ctx.beginPath()
-        ctx.roundRect(b.x, b.y, b.w, b.h, 14)
-        ctx.fill()
+        const x = [193, 475, 769][n]
+        if (!isUnlocked(n)){
+            ctx.fillStyle='rgba(59, 42, 58, 0.7)'
+            ctx.fillRect(x - 112, 168, 224, 126)
+            ctx.fillStyle='#FBF5E8'
+            ctx.font = '60px Chewy, sans-serif'
+            ctx.fillText('?', x, 240)
+            ctx.font = '19pc Chewy, sans-serif'
+            ctx.fillText('land in' + LEVELS[n-1].name + ' first', x, 276)
+        }
+
         ctx.fillStyle = '#3B2A3A'
-        ctx.font = 'bold 22px sans-serif'
-        ctx.fillText((n+1) + '. ' + LEVELS[n].name, b.x + b.w / 2, b.y + 50)
-        if (open) {
-            ctx.font = '30px sans-serif'
-            for (let i = 0; i < 3; i++) {
-                ctx.fillStyle = i < savedStars[n] ? '#E8A93A' : '#D8CDB8'
-                ctx.fillText('★', b.x + b.w/2 + (i-1)*36, b.y +95)
-            }
-        } else {
-            ctx.font = '18px sans-serif'
-            ctx.fillText('land in the last place first', b.x + b.w/2, b.y +90)
+        ctx.font = '27px Chewy, sans-serif'
+        ctx.fillText(LEVELS[n].name, x, 324)
+        ctx.font = '30px sans-serif'
+        for (let i = 0; i < 3; i++) {
+            ctx.fillStyle = i < savedStars[n] ? '#E8A93A' : '#E3DACB'
+            ctx.fillText('★', x + (i-1)*36, 362)
         }
     }
     ctx.textAlign = 'left'
-    drawButton(BACK_BTN, 'Back')
+    drawButton(BACK_BTN, 'Back', '#C2413B')
 }
 
 function drawPause() {
