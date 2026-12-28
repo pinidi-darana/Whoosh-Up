@@ -32,7 +32,11 @@ const IMG = {
     card: loadImage('art/card.png'),
     title: loadImage('art/map.png'),
     banner: loadImage('art/banner.png'),
-    help: loadImage('art/help.png')
+    help: loadImage('art/help.png'),
+    postcard: loadImage('art/postcard.png'),
+    gallePhoto: loadImage('art/galle-photo.jpg'),
+    ellaPhoto:loadImage('art/ella-photo.jpg'),
+    sigiriyaPhoto: loadImage('art/sigiriya-photo.jpg')    
 };
 
 //keyboard controls
@@ -144,6 +148,10 @@ const LEVELS = [
         ],
         hills: [{x: 1000, w: 450, h: 150}, {x: 2350, w: 500, h: 200}],
         rain: [{x: 3100, y: 190, w: 180}],
+        photo:'gallePhoto',
+        photoTop:0.15,
+        photoBy: 'Ceylon Frames, Pexels',
+        fact: ['This old fort sits by the sea.', 'The Portuguese started it in 1588.', 'Later, the Dutch took it over', 'and made it much bigger.'],
     },
     {
         name: 'Ella',
@@ -160,7 +168,11 @@ const LEVELS = [
             {x: 3800, y: 150, amp: 50, speed: 90}
         ],
         hills: [{x: 900, w: 500, h: 170}, {x: 1700, w: 450, h: 220}, {x: 2700, w: 600, h: 190}],
-        rain: [{x: 2450, y: 200, w: 180}]
+        rain: [{x: 2450, y: 200, w: 180}],
+        photo: 'ellaPhoto',
+        photoTop: 0.14,
+        photoBy: 'Hendrik Cornelissen, Unsplash',
+        fact: ['This is the Nine Arches Bridge.', 'It is made of brick, stone', 'and cement, with no steel.', 'Trains still cross it today.'],    
     },
     {
         name: 'Sigiriya',
@@ -181,6 +193,10 @@ const LEVELS = [
         ],
         hills: [{x: 1650, w: 900, h: 270}, {x: 3050, w: 400, h: 190}],
         rain: [{x: 3550, y: 190, w: 200}],
+        photo: 'sigiriyaPhoto',
+        photoTop: 0.32,
+        photoBy: 'Michael Swigunski, Pexels',
+        fact: ['King Kashyapa built his palace', 'on top of this rock, about', '1500 years ago. Two giant lion', 'paws still guard the stairs.'],
     } 
 ]
 let levelIndex = 0
@@ -807,25 +823,55 @@ function drawPause() {
 function drawWinScreen(){
     ctx.fillStyle='rgba(59,42,58,0.6)'
     ctx.fillRect(0, 0, W, H)
-    ctx.textAlign='center'
-    ctx.fillStyle='#FBF5E8'
-    ctx.font = 'bold 44px sans-serif'
-    ctx.fillText('Soft landing!', W/2, 180)
+    if (IMG.postcard.width > 0) ctx.drawImage(IMG.postcard, 90, 50, 800, 410)
 
-    const earned = [true, player.cards === cards.length, player.flame > 30]
-    const names = ['Landed', 'All cards', 'Flame over 30']
-    for (let i=0; i<3; i++){
-        const x = W/2 + (i-1)*150
-        ctx.fillStyle = earned[i] ? '#E8C35A': '#8A7D85'
-        ctx.font = '70px sans-serif'
-        ctx.fillText('★', x, 280)
-        ctx.fillStyle = '#FBF5E8'
-        ctx.font = '18px sans-serif'
-        ctx.fillText(names[i], x, 315)
+    const photo = IMG[level.photo]
+    if (photo.width > 0){
+        const cut = photo.width*185/351
+        const top = Math.min(photo.height * level.photoTop, photo.height - cut)
+        ctx.drawImage(photo, 0, top, photo.width, cut, 114, 137, 351, 185)
     }
 
-    ctx.font = '22px sans-serif'
-    ctx.fillText('R = again     N = next place      M = all places', W/2,390)
+    ctx.fillStyle = 'rgba(59, 42, 58, 0.7)'
+    ctx.fillRect(114, 302, 351, 20)
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#FBF5E8'
+    ctx.font = '13px sans-serif'
+    ctx.fillText('Photo: ' + level.photoBy, 121, 317)
+
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#C2413B'
+    ctx.font = '32px Chewy, sans-serif'
+    ctx.fillText('You landed in ' + level.name + '!', 400, 102)
+
+    const earned = [true, player.cards === cards.length, player.flame > 30]
+    const names = ['landed', 'all cards', 'flame over 30']
+    for (let i = 0; i<3; i++){
+        const x = 180+i*115
+        ctx.fillStyle=earned[i] ? '#E8A93A' : '#E3DACB'
+        ctx.font = '50px sans-serif'
+        ctx.fillText('★', x, 372)
+        ctx.fillStyle = '#3B2A3A'
+        ctx.font = '18px Chewy, sans-serif'
+        ctx.fillText(names[i], x, 400)
+    }
+
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#2F7D78'
+    ctx.font = '28px Chewy, sans-serif'
+    ctx.fillText('Did you know?', 500, 195)
+    ctx.fillStyle = '#3B2A3A'
+    ctx.font = '22px Chewy, sans-serif'
+    for (let i = 0; i<level.fact.length; i++) {
+        ctx.fillText(level.fact[i], 500, 228+i*30)
+    }
+
+    let text = 'R = again   M = all places'
+    if (levelIndex < LEVELS.length - 1) text = 'N = next place      ' + text
+    ctx.textAlign='center'
+    ctx.fillStyle='#FBF5E8'
+    ctx.font = '26px Chewy, sans-serif'
+    ctx.fillText(text, W/2, 500)
     ctx.textAlign = 'left'
 }
 
