@@ -990,6 +990,40 @@ function draw(){
         drawSign(PLACES_BTN, 'All places', '#C2413B')
     }
 }
+
+let soundOn = localStorage.getItem('whoosh-sound') !== 'off'
+
+function loadSound(src, volume) {
+    const sound = new Audio(src)
+    sound.volume = volume
+    return sound
+}
+
+const SOUNDS = {
+    flame: loadSound('sounds/flame.mp3', 0.4),
+    orb: loadSound('sounds/orb.mp3', 0.6),
+    card: loadSound('sounds/card.mp3', 0.6),
+    bump: loadSound('sounds/bump.mp3', 0.6),
+    win: loadSound('sounds/win.mp3', 0.6),
+    lose: loadSound('sounds/lose.mp3', 0.6)
+}
+SOUNDS.flame.loop = true
+
+function playSound(name){
+    if (!soundOn) return
+    SOUNDS[name].currentTime = 0
+    SOUNDS[name].play().catch(function() {})
+}
+
+function updateFlameSound(){
+    const burning = gameState === 'playing' && player.flame > 0
+    if (burning && soundOn) {
+        if (SOUNDS.flame.paused) SOUNDS.flame.play().catch(function (){})
+    } else {
+        SOUNDS.flame.pause()
+    }
+}
+
 let lastTime = performance.now();
 
 function gameLoop(now) {
@@ -999,6 +1033,10 @@ function gameLoop(now) {
 
     if (gameState === 'playing') update(dt)
     draw()
+
+    if (gameState === 'playing') update(dt)
+    draw()
+    updateFlameSound()
 
     requestAnimationFrame(gameLoop)
 }
