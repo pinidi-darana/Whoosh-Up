@@ -294,6 +294,7 @@ function updateOrbs() {
             popups.push({x: o.x, y: orbY(o), life: 1})
 
             player.refillGlow = 0.4
+            playSound('orb')
         }
     }
 }
@@ -304,7 +305,11 @@ function hitPlayer(pushX, pushY) {
     if (player.safeTime > 0) return
     player.hearts -= 1
     player.safeTime = SAFE_TIME
-    if (player.hearts <= 0) gameState='failed'
+    playSound('bump')
+    if (player.hearts <= 0) {
+        gameState='failed'
+        playSound('lose')
+    } 
 }
 
 function updateBirds(dt) {
@@ -358,6 +363,7 @@ function updateCards(){
         if(balloonTouches(c.x, c.y, CARD_R)){
             c.taken = true
             player.cards += 1
+            playSound('card')
         }
     }
 }
@@ -377,6 +383,7 @@ function checkLanding(speed){
     if (player.flame > 30) player.stars += 1
     saveStars()
     gameState = 'complete'
+    playSound('win')
 }
 
 function update(dt) {
@@ -433,6 +440,7 @@ function update(dt) {
             checkLanding(landSpeed)
         } else if (player.flame <= 0){
             gameState = 'failed'
+            playSound('lose')
         }
     }
 
@@ -653,6 +661,7 @@ function levelBox(n) {
 const FLY_BTN = {x: 125, y: 335, w: 215, h: 62}
 const HELP_BTN = {x: 125, y: 420, w: 215, h: 58}
 const BACK_BTN = {x: 380, y: 455, w: 200, h: 54}
+const SOUND_BTN = {x:834, y: 16, w: 46, h: 46}
 const PAUSE_BTN = {x: 896, y:16, w: 46, h: 46}
 const GO_BTN = {x: 365, y: 210, w: 230, h: 56}
 const AGAIN_BTN = {x: 365, y: 290, w: 230, h: 56}
@@ -667,6 +676,10 @@ canvas.addEventListener('click', function (e) {
     const my = (e.clientY - rect.top) * H /rect.height
     if (gameState === 'playing'){
         if (isInside(mx, my, PAUSE_BTN)) gameState = 'paused'
+        if (isInside(mx, my, SOUND_BTN)){
+            soundOn = !soundOn
+            localStorage.setItem('whoosh-sound', soundOn ? 'on': 'off')
+        }
         return
     }
     if (gameState === 'paused' || gameState === 'failed'){
@@ -836,6 +849,10 @@ function drawSelect(){
     drawButton(BACK_BTN, 'Back', '#C2413B')
 }
 
+function drawSoundButton(){
+    drawSign(SOUND_BTN, '♪', soundOn ? '#2F7D78' : '#A89A8C')
+}
+
 function drawPauseButton(){
     drawSign(PAUSE_BTN, ' ', '#FBF5E8')
     ctx.fillStyle = '#3B2A3A'
@@ -973,8 +990,10 @@ function draw(){
         drawCardCount()
     }
 
-    if (gameState==='playing') drawPauseButton()
-
+    if (gameState==='playing') {
+        drawPauseButton()
+        drawSoundButton()
+    }
     if (gameState === 'paused') drawPause()
     if (gameState === 'complete') drawWinScreen()
 
@@ -1016,7 +1035,7 @@ function playSound(name){
 }
 
 function updateFlameSound(){
-    const burning = gameState === 'playing' && player.flame > 0
+    const burning = gameState === 'playing' && isUpHeld() && player.flame > 0
     if (burning && soundOn) {
         if (SOUNDS.flame.paused) SOUNDS.flame.play().catch(function (){})
     } else {
@@ -1030,9 +1049,6 @@ function gameLoop(now) {
     let dt = (now - lastTime) / 1000;
     lastTime = now;
     if (dt > 0.05) dt = 0.05;
-
-    if (gameState === 'playing') update(dt)
-    draw()
 
     if (gameState === 'playing') update(dt)
     draw()
