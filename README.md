@@ -2,6 +2,8 @@
 
 In this game you fly a hot air balloon around Sri Lanka and don't crash it.
 
+Play it here: https://pinidi.itch.io/whoosh-up
+
 ![My game](screenshots/flying.png)
 
 ##Why this game?
