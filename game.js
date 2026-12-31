@@ -847,8 +847,8 @@ function drawSelect(){
             ctx.fillStyle='#FBF5E8'
             ctx.font = '60px Chewy, sans-serif'
             ctx.fillText('?', x, 240)
-            ctx.font = '19pc Chewy, sans-serif'
-            ctx.fillText('land in' + LEVELS[n-1].name + ' first', x, 276)
+            ctx.font = '19px Chewy, sans-serif'
+            ctx.fillText('land in ' + LEVELS[n-1].name + ' first', x, 276)
         }
 
         ctx.fillStyle = '#3B2A3A'
