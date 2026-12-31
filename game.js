@@ -868,6 +868,49 @@ function drawSoundButton(){
     drawSign(SOUND_BTN, '♪', soundOn ? '#2F7D78' : '#A89A8C')
 }
 
+const TOUCH_BTNS = [
+    {key: 'ArrowLeft', icon: '◄', x: 20, y: 430, w: 90, h: 90},
+    {key: 'ArrowRight', icon: '►', x: 125, y: 430, w: 90, h: 90},
+    {key: 'ArrowDown', icon: '▼', x: 745, y: 430, w: 90, h: 90},
+    {key: 'ArrowUp', icon:  '▲', x: 850, y: 430, w: 90, h:90},
+]
+let usesTouch = false
+
+function readTouches(e) {
+    usesTouch = true
+    const rect = canvas.getBoundingClientRect()
+    for (const b of TOUCH_BTNS) {
+        keys[b.key] = false
+        for (const finger of e.touches) {
+            const x = (finger.clientX - rect.left) * W / rect.width
+            const y = (finger.clientY - rect.top) * H / rect.height
+            if (isInside(x, y, b)) keys[b.key]=true
+        }
+    }
+}
+canvas.addEventListener('touchstart', readTouches)
+canvas.addEventListener('touchmove', readTouches)
+canvas.addEventListener('touchend', readTouches)
+canvas.addEventListener('touchcancel', readTouches)
+canvas.addEventListener('contextmenu', function (e) {e.preventDefault()})
+
+function drawTouchButtons(){
+    if (!usesTouch) return
+    ctx.textAlign = 'center'
+    ctx.font = '38px sans-serif'
+    for (const b of TOUCH_BTNS){
+        ctx.globalAlpha = keys[b.key] ? 0.9: 0.55
+        ctx.fillStyle = b.key === 'ArrowUp' ? '#E8902E' : '#FBF5E8'
+        ctx.beginPath()
+        ctx.arc(b.x + 45, b.y +45, 45, 0 , Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle='#3B2A3A'
+        ctx.fillText(b.icon, b.x +45, b.y + 58)
+    }
+    ctx,globalAlpha = 1
+    ctx.textAlign = 'left'
+}
+
 function drawPauseButton(){
     drawSign(PAUSE_BTN, ' ', '#FBF5E8')
     ctx.fillStyle = '#3B2A3A'
@@ -1007,6 +1050,7 @@ function draw(){
     if (gameState==='playing') {
         drawPauseButton()
         drawSoundButton()
+        drawTouchButtons()
     }
     if (gameState === 'paused') drawPause()
     if (gameState === 'complete') drawWinScreen()

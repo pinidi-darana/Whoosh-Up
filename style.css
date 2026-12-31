@@ -22,3 +22,16 @@ canvas {
     background: #f6ecd8;
     outline: none;
 }
+
+#game {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+
+#game {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
