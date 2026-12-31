@@ -44,6 +44,7 @@ const IMG = {
 const keys = {};
 
 window.addEventListener('keydown', function (e){
+    if (e.code.startsWith('Arrow') || e.code === 'Space' ) e.preventDefault()
     keys[e.code] = true
     const stopped = gameState === 'failed' || gameState === 'complete' || gameState === 'paused'
     if (e.code === 'KeyP' || e.code === 'Escape') {
