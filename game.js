@@ -666,6 +666,9 @@ const PAUSE_BTN = {x: 896, y:16, w: 46, h: 46}
 const GO_BTN = {x: 365, y: 210, w: 230, h: 56}
 const AGAIN_BTN = {x: 365, y: 290, w: 230, h: 56}
 const PLACES_BTN = {x: 365, y:370, w: 230, h:56}
+const NEXT_BTN = {x: 135, y: 470, w: 210, h: 50}
+const REPLAY_BTN = {x: 375, y: 470, w: 210, h: 50}
+const MAP_BTN = {x: 615, y: 470, w: 210, h: 50}
 
 function isInside(mx, my, b){
     return mx>b.x && mx<b.x+b.w && my>b.y && my<b.y + b.h
@@ -674,6 +677,7 @@ canvas.addEventListener('click', function (e) {
     const rect = canvas.getBoundingClientRect()
     const mx = (e.clientX - rect.left) * W / rect.width
     const my = (e.clientY - rect.top) * H /rect.height
+
     if (gameState === 'playing'){
         if (isInside(mx, my, PAUSE_BTN)) gameState = 'paused'
         if (isInside(mx, my, SOUND_BTN)){
@@ -688,6 +692,17 @@ canvas.addEventListener('click', function (e) {
         if (isInside(mx, my, PLACES_BTN)) gameState = 'select'
         return
     }
+
+    if (gameState === 'complete'){
+        if(isInside(mx,my, NEXT_BTN)){
+            if (levelIndex < LEVELS.length - 1) loadLevel(levelIndex + 1)
+            else gameState = 'title'
+        }
+        else if (isInside(mx, my, REPLAY_BTN)) resetLevel()
+        else if (isInside(mx, my, MAP_BTN)) gameState = 'select'
+        return
+    }
+
     if (gameState === 'title'){
         if (isInside(mx, my, FLY_BTN)) gameState = 'select'
         if (isInside(mx, my, HELP_BTN)) gameState = 'help'
@@ -919,14 +934,13 @@ function drawWinScreen(){
         ctx.fillText(level.fact[i], 500, 228+i*30)
     }
 
-    let text = 'R = again   M = all places'
-    if (levelIndex < LEVELS.length - 1) text = 'N = next place      ' + text
-    ctx.textAlign='center'
-    ctx.fillStyle='#FBF5E8'
-    ctx.font = '26px Chewy, sans-serif'
-    ctx.fillText(text, W/2, 500)
-    ctx.textAlign = 'left'
+    const last = levelIndex === LEVELS.length - 1
+    drawSign(NEXT_BTN, last ? 'Home' : 'Next place', '#2F7D78')
+    drawSign(REPLAY_BTN, 'Fly again', '#E8902E')
+    drawSign(MAP_BTN, 'All places', '#C2413B')
 }
+
+//const last = lastTime === LEVEL_W * 120
 
 function drawMat(){
     ctx.fillStyle = '#8E2F3C'
